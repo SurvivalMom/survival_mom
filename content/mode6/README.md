@@ -1,5 +1,7 @@
 # survival_mom 表系動画(チェックリスト動画)制作プレイブック — MODE6
 
+> **2026-12-02 ユーザー決定：表系動画は終了。** 台本（01〜20）は題材・言葉の元として使い、動画は通常の形（AI映像＋テロップ、`content/caredesign/_playbook/reel-telop-handoff.md`）で作る。詳しくは `content/_playbook/survival-mom-operations-2026-11.md` の末尾。
+
 mode1〜5(AI動画生成+後入れテロップ方式)とは別系統の制作パイプライン。
 Canvaで「暗めの室内・窓辺の背景動画」に白文字のチェックリストを重ねる、
 16秒のInstagramリール用フォーマット。
