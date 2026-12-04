@@ -169,6 +169,11 @@ select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--
 .gate-ng{background:var(--accent-soft)}.gate-ng b{color:var(--accent)}
 .tl-t{font-weight:700;color:var(--accent);font-size:13px}
 .ins4 .ins-h,.ins4 .ins-r{grid-template-columns:1.3fr 1fr 1fr 1fr}
+.drop3{border-radius:12px;padding:8px 10px;font-size:13px;border:1px solid var(--line);margin:10px 0 0}
+.drop3 b{display:block;font-size:18px;font-family:'Zen Kaku Gothic New',sans-serif;margin:2px 0}
+.drop3-lo{background:var(--sage-soft)}.drop3-lo b{color:var(--sage)}
+.drop3-mid{background:var(--warn-soft)}.drop3-mid b{color:var(--warn)}
+.drop3-hi{background:var(--accent-soft)}.drop3-hi b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -498,6 +503,7 @@ ${inp.material}
  "firstLine": "0〜1秒で目と耳に入る言葉（読み取ったまま。なければ映っているもの）",
  "hookType": "逆説の言い切り／問いかけ／独白・つぶやき／状況の説明／結末の先出し／呼びかけ／その他 のどれか1つ",
  "elements": {"reversal":{"status":"あり|弱い|なし","note":"根拠"},"face":{...},"voice":{...},"cuts":{...},"short":{...},"concrete":{...},"target":{...},"forward":{...}},
+ "drop3": {"risk":"小|中|大（最初の3秒で離れる人の多さ）","why":"そう判断した理由。0秒目の画・最初の言葉・音のどれが効いているか、または足りないか（一文〜二文）","fix":"3秒で離れる人を減らすために、撮り直さずにできる直し（0秒目のカットの入れ替え・最初の字幕の言葉や大きさ・音の入り方など。一文）"},
  "gates": {"g2":{"result":"通る|あやうい|通らない","reason":"0〜2秒で、指を止める理由があるか（一文）"},"g6":{"result":"通る|あやうい|通らない","reason":"2〜6秒で、続きを見る理由が生まれているか（一文）"}},
  "timeline": [{"sec":"0〜1秒","title":"この区間で起きていることの見出し（12文字前後。例：常識が裏返る／答えを待たせる／説明で足が止まる）","see":"映っているもの","hear":"聞こえる・読める言葉","mind":"見た人の頭の中","risk":"小|中|大（ここで離れる人の多さ）"}]（0〜6秒を3〜6個に分ける）,
  "vsWinner": "大きく伸びた例と比べて、いちばん大きな違い（80字以内）",
@@ -541,6 +547,7 @@ function normalize(r){
   const match = ELEMENTS.reduce((s, [k]) => s + ST[el[k].status], 0);
   return { v: 2, verdict: r.verdict || '', firstLine: r.firstLine || '', hookType: r.hookType || '',
     elements: el, match,
+    drop3: (() => { const x = r.drop3 || {}; return { risk: ['小','中','大'].includes(x.risk) ? x.risk : '', why: x.why || '', fix: x.fix || '' }; })(),
     gates: ['g2','g6'].reduce((o, k) => { const g = (r.gates || {})[k] || {}; o[k] = { result: ['通る','あやうい','通らない'].includes(g.result) ? g.result : 'あやうい', reason: g.reason || '' }; return o; }, {}),
     timeline: arr(r.timeline).slice(0, 6).map(t => ({ sec: t.sec || '', title: t.title || '', see: t.see || '', hear: t.hear || '', mind: t.mind || '', risk: ['小','中','大'].includes(t.risk) ? t.risk : '中' })),
     vsWinner: r.vsWinner || '', strengths: arr(r.strengths).slice(0,3),
@@ -567,6 +574,7 @@ function renderResult(){
     <div class="verdict">${esc(r.verdict)}</div>
     <div class="chips">${r.hookType ? `<span class="chip">冒頭の型：${esc(r.hookType)}</span>` : ''}</div>
     ${r.firstLine ? `<div class="voice">0〜1秒：「${esc(String(r.firstLine).replace(/^「|」$/g,''))}」</div>` : ''}
+    ${r.drop3 && r.drop3.risk ? `<div class="drop3 drop3-${r.drop3.risk === '大' ? 'hi' : r.drop3.risk === '中' ? 'mid' : 'lo'}"><div class="gate-h">最初の3秒で離れる人<small>3秒視聴率に効くところ</small></div><b>${esc(r.drop3.risk)}</b><div class="gate-r">${esc(r.drop3.why)}</div>${r.drop3.fix ? `<div class="gate-r"><span class="tag tag-ok">直し</span>${esc(r.drop3.fix)}</div>` : ''}</div>` : ''}
     ${r.gates ? `<div class="gates">${[['g2','2秒の関門','指が止まるか'],['g6','6秒の関門','続きを見る理由があるか']].map(([k, n, d]) => `<div class="gate ${r.gates[k].result === '通る' ? 'gate-ok' : r.gates[k].result === '通らない' ? 'gate-ng' : 'gate-mid'}"><div class="gate-h">${n}<small>${d}</small></div><b>${esc(r.gates[k].result)}</b><div class="gate-r">${esc(r.gates[k].reason)}</div></div>`).join('')}</div>` : ''}
     ${H4('伸びた例と同じ要素')}
     <div class="match"><b>${fmtMatch(r.match)}</b><span>/ 8</span><span class="t"><i style="width:${r.match / 8 * 100}%"></i></span></div>
@@ -718,7 +726,7 @@ function bindHist(root){
 function exportRows(){
   const head = ['分析日','アカウント','タイトル','入力の種類','冒頭の型','0〜1秒の言葉','伸びた例と同じ要素（/8）','2秒の関門','6秒の関門']
     .concat(ELEMENTS.map(e => e[1]))
-    .concat(['閲覧数','3秒視聴率（%）','平均再生時間（秒）','保存','シェア','数字を記録した日','見立て','伸びた例との違い','直すとよいところ','旧予測（%）','ID']);
+    .concat(['閲覧数','3秒視聴率（%）','平均再生時間（秒）','保存','シェア','数字を記録した日','見立て','伸びた例との違い','直すとよいところ','旧予測（%）','ID','最初の3秒で離れる人']);
   const rows = store.history.slice().reverse().map(h => {
     const r = h.result || {}, a = h.actual || {}, el = r.elements || {}, g = r.gates || {};
     const d = x => x ? new Date(x).toLocaleDateString('ja-JP') : '';
@@ -726,7 +734,7 @@ function exportRows(){
       r.match != null ? r.match : '', (g.g2 || {}).result || '', (g.g6 || {}).result || '']
       .concat(ELEMENTS.map(([k]) => (el[k] || {}).status || ''))
       .concat([a.views, a.hold3, a.watch, a.saves, a.shares].map(v => v == null ? '' : v))
-      .concat([d(a.at), r.verdict || '', r.vsWinner || '', (r.fix || []).map(f => typeof f === 'string' ? f : f.what).join(' ／ '), r.score != null && !r.elements ? r.score : '', h.id]);
+      .concat([d(a.at), r.verdict || '', r.vsWinner || '', (r.fix || []).map(f => typeof f === 'string' ? f : f.what).join(' ／ '), r.score != null && !r.elements ? r.score : '', h.id, (r.drop3 || {}).risk || '']);
   });
   return [head].concat(rows);
 }

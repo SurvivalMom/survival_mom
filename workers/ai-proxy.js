@@ -20,10 +20,13 @@ const APPS = {
   jikolog:        { maxPrompt: 8000,  maxOutput: 2000, images: 0 },
   watashi_yoyaku: { maxPrompt: 8000,  maxOutput: 2000, images: 0 },
   reel_kenkyu:    { maxPrompt: 16000, maxOutput: 8000, images: 24 },
-  hook_yosoku:    { maxPrompt: 16000, maxOutput: 4000, images: 13 },
+  hook_yosoku:    { maxPrompt: 16000, maxOutput: 4000, images: 13, video: true },
 };
 const MAX_IMAGE_CHARS_TOTAL = 2_000_000; // base64 の合計（約1.5MB）
 const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+// 動画（リールの冒頭数秒・音つき）。video: true のアプリだけ。Gemini は動画を音ごと見られる。Groq には送らない
+const MAX_VIDEO_CHARS = 8_000_000; // base64（約6MB）
+const VIDEO_MIMES = ['video/mp4'];
 
 export default {
   async fetch(request, env) {
@@ -74,10 +77,17 @@ export default {
         parts.push({ inline_data: { mime_type: img.mime, data: img.data } });
       }
     }
+    const video = body.video;
+    if (video) {
+      if (!conf.video) return json({ error: 'video_not_allowed' }, 400);
+      if (!VIDEO_MIMES.includes(video.mime) || typeof video.data !== 'string') return json({ error: 'bad_video' }, 400);
+      if (video.data.length > MAX_VIDEO_CHARS) return json({ error: 'video_too_large' }, 400);
+      parts.push({ inline_data: { mime_type: video.mime, data: video.data } });
+    }
     parts.push({ text: prompt });
 
     // ① 文字だけの依頼は、まず無料の Groq に頼む。混雑（429）・失敗・時間切れなら ② Gemini へ
-    if (env.GROQ_API_KEY && images.length === 0) {
+    if (env.GROQ_API_KEY && images.length === 0 && !video) {
       const text = await askGroq(env.GROQ_API_KEY, prompt, maxTokens, body.json === true);
       if (text !== null) return json({ content: [{ type: 'text', text }], provider: 'groq' });
     }
@@ -106,7 +116,7 @@ export default {
     const out  = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     const text = out.map(p => p.text || '').join('');
     // アプリ側の読み取り処理を変えずに済むよう、Claude API と同じ形で返す
-    return json({ content: [{ type: 'text', text }], provider: 'gemini' });
+    return json({ content: [{ type: 'text', text }], provider: 'gemini', video: !!video });
   },
 };
 
