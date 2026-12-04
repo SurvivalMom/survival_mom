@@ -60,9 +60,12 @@ def frames(video):
     return out
 
 
-def ask(ai_url, app, prompt, images):
-    body = json.dumps({'app': app, 'prompt': prompt, 'max_tokens': 3000, 'json': True,
-                       'images': [{'mime': 'image/jpeg', 'data': d} for _, d in images]}).encode()
+def ask(ai_url, app, prompt, images, video=None):
+    payload = {'app': app, 'prompt': prompt, 'max_tokens': 3000, 'json': True,
+               'images': [{'mime': 'image/jpeg', 'data': d} for _, d in images]}
+    if video:
+        payload['video'] = {'mime': 'video/mp4', 'data': video}
+    body = json.dumps(payload).encode()
     for n, wait in enumerate([4, 10, None]):
         # Cloudflare は Python の標準の名前（Python-urllib）をロボットとして弾く（エラー1010）ので、名前を付ける
         headers = {'Content-Type': 'application/json', 'User-Agent': 'survivalmom-hook-check/1.0'}
@@ -81,6 +84,8 @@ def ask(ai_url, app, prompt, images):
             except Exception:
                 data = {'error': f'HTTP {e.code}'}
         if data.get('content'):
+            if video and data.get('video') is not True:
+                raise VideoRefused('窓口が動画に対応していない（古い Worker）')
             text = ''.join(c.get('text', '') for c in data['content']).strip()
             text = re.sub(r'^```(?:json)?\s*|```\s*$', '', text)
             a, b = text.find('{'), text.rfind('}')
@@ -89,7 +94,22 @@ def ask(ai_url, app, prompt, images):
             print(f'混み合っているので {wait} 秒後にやり直します（{n + 1}回目）', file=sys.stderr)
             time.sleep(wait)
             continue
+        if video and data.get('error') in ('video_not_allowed', 'bad_video', 'video_too_large', 'bad_json'):
+            raise VideoRefused(data.get('error'))
         raise SystemExit('採点できませんでした: ' + json.dumps(data, ensure_ascii=False)[:300])
+
+
+class VideoRefused(Exception):
+    pass
+
+
+def head_clip(video, sec=6):
+    """最初の sec 秒を、音つきの小さな mp4 にして base64 で返す（Gemini に動画として見てもらう）"""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'head.mp4')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-t', str(sec), '-vf', 'scale=480:-2', '-r', '24',
+                        '-c:v', 'libx264', '-crf', '30', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '64k', p], check=True)
+        return base64.b64encode(open(p, 'rb').read()).decode()
 
 
 def main():
@@ -99,6 +119,7 @@ def main():
     ap.add_argument('--theme', default='')
     ap.add_argument('--spoken', default='')
     ap.add_argument('--audio', default='')
+    ap.add_argument('--no-video', action='store_true', help='動画（冒頭6秒・音つき）を送らず、静止画だけで見てもらう')
     ap.add_argument('--out')
     a = ap.parse_args()
     ai_url, app, brands, tpl, elements = load_app()
@@ -106,7 +127,15 @@ def main():
     material = (f"添付の静止画{len(fr)}枚は、動画の {'、'.join(f'{t:g}秒' for t, _ in fr)} の画面です（順番どおり）。\n"
                 f"最初の6秒の言葉・音：{a.spoken or '（記入なし。画面のテロップから読み取ってください）'}\n"
                 f"音：{a.audio or '（記入なし）'}")
-    r = ask(ai_url, app, build_prompt(tpl, brands[a.brand], a.theme, material), fr)
+    vid = None if a.no_video else head_clip(a.video)
+    vnote = ('\n添付の動画は、この動画の最初の6秒を音つきでそのまま切り出したもの。静止画より動画と音を優先して判断し、'
+             '特に「最初の3秒で指が止まるか、離れるか」を drop3 に書く。') if vid else ''
+    try:
+        r = ask(ai_url, app, build_prompt(tpl, brands[a.brand], a.theme, material + vnote), fr, vid)
+        print('（動画を音つきで見てもらいました）' if vid else '（静止画だけで見てもらいました）')
+    except VideoRefused as e:
+        print(f'窓口が動画を受け付けなかったので（{e}）、静止画だけで見てもらいます', file=sys.stderr)
+        r = ask(ai_url, app, build_prompt(tpl, brands[a.brand], a.theme, material), fr)
     st = {'あり': 1, '弱い': 0.5, 'なし': 0}
     el = r.get('elements') or {}
     match = sum(st.get((el.get(k) or {}).get('status'), 0.5) for k, _ in elements)
@@ -117,6 +146,11 @@ def main():
     for k, name in elements:
         e = el.get(k) or {}
         print(f"  [{e.get('status', '?')}] {name}：{e.get('note', '')}")
+    d3 = r.get('drop3') or {}
+    if d3.get('risk'):
+        print(f"最初の3秒で離れる人：{d3.get('risk')}　{d3.get('why', '')}")
+        if d3.get('fix'):
+            print(f"  3秒の直し：{d3.get('fix')}")
     for k, n in (('g2', '2秒の関門（指が止まるか）'), ('g6', '6秒の関門（続きを見る理由があるか）')):
         g = (r.get('gates') or {}).get(k) or {}
         print(f"{n}：{g.get('result', '?')}　{g.get('reason', '')}")
