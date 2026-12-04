@@ -1,6 +1,7 @@
 # AI機能の設定手順（survivalmom-ai）
 
 `claimlog` / `jikolog` / `watashi_yoyaku` / `reel_kenkyu` / `hook_yosoku` のAIボタンを、公開サイトで動かすための設定です。
+無料の Groq を先に使う設定は、いちばん下の「追加設定」を見てください。
 所要時間は約15分。必要なものは **Googleアカウント** と **いつものCloudflareアカウント** だけです。
 
 ```
@@ -71,3 +72,24 @@
 4. 同じ文字列を、Claude Code の環境の「ネットワークのシークレット」に登録する（ホスト：`survivalmom-ai.sr-g-solti.workers.dev`、ヘッダー：`x-sm-key`）。Claude から登録画面が出たら、そこに貼る
 
 > 合言葉はチャットやファイルには書かないでください。`SERVER_KEY` を消せば、自動チェックからの呼び出しは止まります（アプリはそのまま動きます）。
+
+---
+
+## 追加設定：無料の Groq を先に使って、Gemini の費用を減らす（約15分）
+
+文字だけの依頼（クレームログ・じこログ・私の人生、予約します。など）は、まず無料の **Groq** に頼み、
+混雑や失敗のときだけ自動で有料の Gemini に切り替えます。画像を送る依頼（reel_kenkyu・hook_yosoku）は、これまでどおり Gemini です。
+`GROQ_API_KEY` を入れなければ、今までと同じ動き（Gemini だけ）のままです。
+
+1. https://console.groq.com を開き、Googleアカウントでログイン（クレジットカード不要）
+2. 左メニュー「API Keys」→「Create API Key」→ 名前は `survivalmom-ai` → 出てきた `gsk_…` をコピー
+3. （おすすめ）左メニューの「Data Controls」で **Zero Data Retention** をオンにする（入力した文章を Groq 側に残さない設定）
+4. Cloudflare の `survivalmom-ai` →「設定」→「変数とシークレット」→「追加」
+   - 種類：**シークレット**　／　名前：**`GROQ_API_KEY`**　／　値：手順2のキー
+5. 「コードを編集」→ 中身を全部消して、このフォルダの最新の `ai-proxy.js` を全部貼る →「デプロイ」
+
+確認：アプリでAIボタンを押して、いつもどおり答えが出ればOK。
+どちらが答えたかは、ブラウザの開発者ツールで Worker の返事を見ると `"provider":"groq"` か `"provider":"gemini"` で分かります。
+
+- 無料枠の上限（1日の回数など）は Groq の画面の「Limits」で確認できます。上限を超えた分は Gemini が答えるので、アプリは止まりません
+- Gemini のキー（`GEMINI_API_KEY`）は消さないでください。予備として使います
