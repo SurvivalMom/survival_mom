@@ -1,14 +1,18 @@
 /**
  * survivalmom-ai — アプリのAI機能を中継する Cloudflare Worker
  *
- * アプリ（GitHub Pages）→ この Worker → Google Gemini API
- * APIキーは Worker の「シークレット」(GEMINI_API_KEY) に置き、ページのソースには書かない。
+ * アプリ（GitHub Pages）→ この Worker → 無料の Groq API（文字だけの依頼）
+ *                                      └→ 有料の Google Gemini API（画像つき・Groqが混雑/失敗したとき）
+ * APIキーは Worker の「シークレット」(GROQ_API_KEY / GEMINI_API_KEY) に置き、ページのソースには書かない。
+ * GROQ_API_KEY が無ければ、これまでどおり Gemini だけを使う。
  *
  * 設定手順は workers/README.md を参照。
  */
 
 const ALLOWED_ORIGINS = ['https://survivalmom.github.io'];
 const MODEL           = 'gemini-2.5-flash';
+const GROQ_MODEL      = 'openai/gpt-oss-120b'; // Groq の無料枠で使える、日本語も書けるモデル
+const GROQ_TIMEOUT_MS = 20000;                 // これ以上かかったら Gemini に切り替える
 
 // アプリごとの上限。images は「画像を一緒に送ってよい枚数」（0 = 文字だけ）
 const APPS = {
@@ -42,7 +46,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST')    return json({ error: 'method_not_allowed' }, 405);
     if (!allowed && !viaServer)       return json({ error: 'forbidden_origin' }, 403);
-    if (!env.GEMINI_API_KEY)          return json({ error: 'missing_api_key' }, 500);
+    if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) return json({ error: 'missing_api_key' }, 500);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
@@ -72,6 +76,13 @@ export default {
     }
     parts.push({ text: prompt });
 
+    // ① 文字だけの依頼は、まず無料の Groq に頼む。混雑（429）・失敗・時間切れなら ② Gemini へ
+    if (env.GROQ_API_KEY && images.length === 0) {
+      const text = await askGroq(env.GROQ_API_KEY, prompt, maxTokens, body.json === true);
+      if (text !== null) return json({ content: [{ type: 'text', text }], provider: 'groq' });
+    }
+    if (!env.GEMINI_API_KEY) return json({ error: 'upstream_error', detail: 'groq_failed_and_no_gemini_key' }, 502);
+
     const generationConfig = { maxOutputTokens: maxTokens, thinkingConfig: { thinkingBudget: 0 } };
     if (body.json === true) generationConfig.responseMimeType = 'application/json';
 
@@ -95,6 +106,40 @@ export default {
     const out  = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     const text = out.map(p => p.text || '').join('');
     // アプリ側の読み取り処理を変えずに済むよう、Claude API と同じ形で返す
-    return json({ content: [{ type: 'text', text }] });
+    return json({ content: [{ type: 'text', text }], provider: 'gemini' });
   },
 };
+
+// Groq（OpenAI と同じ形の API）。うまくいけば本文、だめなら null を返す（呼び出し側が Gemini に切り替える）
+async function askGroq(key, prompt, maxTokens, wantJson) {
+  const ctrl  = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), GROQ_TIMEOUT_MS);
+  try {
+    const req = {
+      model: GROQ_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      // このモデルは答える前に少し考える。その分も上限に含まれるので余裕を足す
+      max_completion_tokens: maxTokens + 1024,
+      reasoning_effort: 'low',
+      include_reasoning: false,
+    };
+    if (wantJson) req.response_format = { type: 'json_object' };
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+      body: JSON.stringify(req),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const choice = data && data.choices && data.choices[0];
+    const text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
+    // 途中で切れた答え・空の答えは使わない
+    if (!text || choice.finish_reason === 'length') return null;
+    return text;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
