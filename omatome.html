@@ -643,7 +643,7 @@ function smHash(s){var r=function(x,n){return(x>>>n)|(x<<(32-n))},K=[],H=[],p=2,
    同じサイト内の5アプリ（quest / training / smallstep / sensory / dialog）は
    パスワード入力なしで開けるようになる。 */
 var OMATOME = {
-  HASH:       '650ae556c8958a0fd80ac05de1e5c8d76cc57bce1ac0c739d7595020a49c5d41',
+  HASH:       '536b4fb34b0f4e30512bff9f01e49fd1103daae6a745dd88e8af89ffd00bce4b',
   TOKEN_KEY:  'sm_omatome_license_v1',
   TOKEN_DAYS: 365
 };
@@ -676,7 +676,7 @@ function tryUnlock() {
   var input = document.getElementById('pwInput');
   var err   = document.getElementById('pwError');
   var val   = input.value.trim();
-  if (smHash(val) === OMATOME.HASH) {
+  if (smHash(val.toLowerCase()) === OMATOME.HASH) {
     omSet(OMATOME.TOKEN_KEY, JSON.stringify({ ok: true, h: OMATOME.HASH, expiry: Date.now() + OMATOME.TOKEN_DAYS * 24 * 60 * 60 * 1000 }));
     omOpen();
   } else {

@@ -107,7 +107,7 @@ function smHash(s){var r=function(x,n){return(x>>>n)|(x<<(32-n))},K=[],H=[],p=2,
     <div class="pw-icon">🔐</div>
     <div class="pw-title">パスワードを入力</div>
     <div class="pw-sub">このアプリはnote記事をご購入いただいた方専用です。<br/>記事に記載のパスワードを入力してください。</div>
-    <input class="pw-input" id="pwInput" type="password" placeholder="••••••••" maxlength="20"
+    <input class="pw-input" id="pwInput" type="password" placeholder="••••••••" maxlength="40"
       onkeydown="if(event.key==='Enter')checkPw()" />
     <button class="pw-btn" onclick="checkPw()">▶ アプリを開く</button>
     <div class="pw-error" id="pwError"></div>
@@ -116,18 +116,18 @@ function smHash(s){var r=function(x,n){return(x>>>n)|(x<<(32-n))},K=[],H=[],p=2,
 </div>
 <script>
 (function(){
-  var PWS = ["54c020a09965f5e541e3075497647f83af9e3a6d716e9dc48296188eada6f089","fe25bd72ec02b95a3734da12b20e1e8f3c5b833eea105e0f3a868f64572db915","eb6cc280035a7d7931731ebc08f855992e774cb79fe2ce8dbd80cdcef76274ac"];
+  var PWS = ["cef80549956908344991f2cd4f816d33b04eb589f036da6da1cb6d719cb9869d","8ba8848449fad006a25530006c0922e3c421e84b7803fa66912cc3bfda1f78e1","29fdc7a5870d85ed7df325d2e0d898b5a74c819793e4c67c004a474bec2ab45c"];
   var overlay = document.getElementById("pwOverlay");
   try{var _om=JSON.parse(localStorage.getItem("sm_omatome_license_v1")||"null");if(_om&&_om.ok&&_om.expiry>Date.now()){sessionStorage.setItem("tdl_pw_ok","1");}}catch(e){} /* おまとめパック購入者はパスワード不要 */
   if(sessionStorage.getItem("tdl_pw_ok")==="1"){ overlay.style.display="none"; return; }
   overlay.style.display="flex";
 })();
 function checkPw(){
-  var PWS = ["54c020a09965f5e541e3075497647f83af9e3a6d716e9dc48296188eada6f089","fe25bd72ec02b95a3734da12b20e1e8f3c5b833eea105e0f3a868f64572db915","eb6cc280035a7d7931731ebc08f855992e774cb79fe2ce8dbd80cdcef76274ac"];
+  var PWS = ["cef80549956908344991f2cd4f816d33b04eb589f036da6da1cb6d719cb9869d","8ba8848449fad006a25530006c0922e3c421e84b7803fa66912cc3bfda1f78e1","29fdc7a5870d85ed7df325d2e0d898b5a74c819793e4c67c004a474bec2ab45c"];
   var v   = document.getElementById("pwInput").value.trim();
   var inp = document.getElementById("pwInput");
   var err = document.getElementById("pwError");
-  if(PWS.indexOf(smHash(v))!==-1){
+  if(PWS.indexOf(smHash(v.toLowerCase()))!==-1){
     sessionStorage.setItem("tdl_pw_ok","1");
     var ov = document.getElementById("pwOverlay");
     ov.classList.add("hide");
