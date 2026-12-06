@@ -6,7 +6,7 @@
 2万ビューを超えた「特変なしが一番危ない」も、ふだんの100ビュー台のリールも、予測はどちらも55〜58%で見分けられなかったため。新しい分析では、前者が 8/8、後者が 4/8 と差が出た。
 
 ## 手順
-1. 動画を仕上げる（care_design_lab は `content/caredesign/_playbook/lt_reel.py`。火曜の声つき・言い切り型は Gemini で生成）
+1. 動画を仕上げる（care_design_lab は `content/caredesign/_playbook/lt_reel.py`。土曜の声つき・言い切り型は Gemini で生成）
 2. 分析をかける
    ```
    python3 content/_playbook/hook_check.py 完成.mp4 --brand sm|cdl --theme "伝えたいこと" --audio "人の声（ナレーション・セリフ）あり・BGMなし" --spoken "ナレーションの言葉" --out 結果.json
