@@ -5,3 +5,4 @@ content/.obsidian/cache
 .obsidian/workspace*.json
 .trash/
 content/.trash/
+__pycache__/
