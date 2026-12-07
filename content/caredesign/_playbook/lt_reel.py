@@ -13,7 +13,7 @@
 
 usage: python3 lt_reel.py spec.json src.mp4 out.mp4
 
-spec の主なキー：label, card{pre, main, mutter, y}, s2, s3, s4, cta, choice{q, a, b},
+spec の主なキー：label, card{pre, main, mutter, y, scale（文字の倍率。既定1.0）}, s2, s3, s4, cta, choice{q, a, b}（なければ最後のループもシェアの一言のまま）,
   t2, t3, t4, end, loop, gain_db, blur, card_dim（タイトルカードの暗さ 0〜1、既定0.35）,
   sub_y（字幕の基本位置）, s2_y/s3_y/s4_y（場面ごとの字幕位置）,
   fx（テロップ演出。reel-telop-handoff.md §8。1本に2種類まで、うち1つは0〜3秒。
@@ -111,13 +111,15 @@ def line(im, runs, y, size, stroke, fx=None):
     hx, x = [], x0
     for (t, c), w in zip(runs, widths):
         if c == 'y':
-            hx.append((x, x + w))
+            bb = d.textbbox((x, y), t.strip('「」『』、。'), font=jp(size))
+            off = d.textlength(t[:len(t) - len(t.lstrip('「『'))], font=jp(size))
+            hx.append((bb[0] + off, bb[2] + off))
         x += w
     ex0, ex1 = (hx[0][0], hx[-1][1]) if hx else (x0, x0 + total)
     if p('marker') is not None and p('marker') > 0:
         mk = Image.new('RGBA', im.size, (0, 0, 0, 0))
         ImageDraw.Draw(mk).rectangle(
-            [ex0 - 6 * K, y + size * K * 0.62, ex0 - 6 * K + (ex1 - ex0 + 12 * K) * p('marker'), y + size * K * 1.18],
+            [ex0 - 6 * K, y + size * K * 0.78, ex0 - 6 * K + (ex1 - ex0 + 12 * K) * p('marker'), y + size * K * 1.32],
             fill=MARKER)
         im.alpha_composite(mk)
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -183,11 +185,12 @@ def card(path, tl=None):
     im = Image.new('RGBA', (W, H), (0, 0, 0, dim))
     c = spec['card']
     y = c.get('y', 330) * H / 1280
-    y = line(im, [(c['pre'], 'w')], y, 40, 6) + 10 * K
+    sc = c.get('scale', 1.0)  # 冒頭チェックで「最初の字幕を大きく」と出たときに使う
+    y = line(im, [(c['pre'], 'w')], y, int(40 * sc), 6) + 10 * K
     for i, row in enumerate(c['main']):
         big = any(col == 'Y' for _, col in row)
         runs = [(t, col.lower()) for t, col in row]
-        y = line(im, runs, y, 112 if big else 80, 11 if big else 9, rowfx(st, i))
+        y = line(im, runs, y, int((112 if big else 80) * sc), 11 if big else 9, rowfx(st, i))
     if c.get('mutter'):
         line(im, [(c['mutter'], 'w')], y + 14 * K, 32, 5, rowfx(st, len(c['main'])))
     im.save(path)
@@ -234,7 +237,7 @@ draw = [
     lambda p, tl=None: sub(p, spec['s2'], y_base=spec.get('s2_y'), span='s2', tl=tl),
     lambda p, tl=None: sub(p, spec['s3'], y_base=spec.get('s3_y'), span='s3', tl=tl),
     lambda p, tl=None: sub(p, spec['s4'], cta=spec['cta'], y_base=spec.get('s4_y'), span='s4', tl=tl),
-    lambda p, tl=None: sub(p, spec['s4'], choice=spec['choice'], y_base=spec.get('s4_y'), span='choice', tl=tl),
+    lambda p, tl=None: sub(p, spec['s4'], cta=None if spec.get('choice') else spec['cta'], choice=spec.get('choice'), y_base=spec.get('s4_y'), span='choice', tl=tl),
 ]
 spans = [(0, t2), (t2, t3), (t3, t4), (t4, end), (end, end + loop)]
 anims = {}  # 場面番号 -> 演出が終わるまでの秒数（その間はコマ送りの画像を重ねる）
@@ -250,17 +253,17 @@ for i, fn in enumerate(draw):
 # 映像：本編 0〜end ＋ Scene 1 の頭 loop 秒（ループ）。音は切れ目にフェード、全体を持ち上げる
 gain = spec.get('gain_db', 0)
 pre = []
-for blur in spec.get('blur', []):  # [start, end, x, y, w, h]（割合）
-    s, e, bx, by, bw, bh = blur
-    pre.append((s, e, bx, by, bw, bh))
+for blur in spec.get('blur', []):  # [start, end, x, y, w, h(, 強さ)]（割合。強さは既定20。物の形を残したいときは8前後）
+    s, e, bx, by, bw, bh = blur[:6]
+    pre.append((s, e, bx, by, bw, bh, blur[6] if len(blur) > 6 else 20))
 fc = (f"[0:v]trim=0:{end},setpts=PTS-STARTPTS[va];"
       f"[0:v]trim=0:{loop},setpts=PTS-STARTPTS[vb];"
       f"[0:a]atrim=0:{end},asetpts=PTS-STARTPTS,afade=t=in:d=0.05,afade=t=out:st={end-0.12}:d=0.12[aa];"
       f"[0:a]atrim=0:{loop},asetpts=PTS-STARTPTS,afade=t=in:d=0.12,afade=t=out:st={loop-0.3}:d=0.3[ab];"
       f"[va][aa][vb][ab]concat=n=2:v=1:a=1[v0][a0];")
 last = '[v0]'
-for i, (s, e, bx, by, bw, bh) in enumerate(pre):
-    fc += (f"{last}split[bs{i}][bb{i}];[bb{i}]crop=iw*{bw}:ih*{bh}:iw*{bx}:ih*{by},boxblur=20:2[bl{i}];"
+for i, (s, e, bx, by, bw, bh, bs) in enumerate(pre):
+    fc += (f"{last}split[bs{i}][bb{i}];[bb{i}]crop=iw*{bw}:ih*{bh}:iw*{bx}:ih*{by},boxblur={bs}:2[bl{i}];"
            f"[bs{i}][bl{i}]overlay=W*{bx}:H*{by}:enable='between(t,{s},{e})'[vbl{i}];")
     last = f'[vbl{i}]'
 inputs, k = [], 1
