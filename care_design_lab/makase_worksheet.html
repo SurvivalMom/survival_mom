@@ -112,7 +112,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
 <div id="gate">
  <div class="box">
   <small style="color:var(--ac)">care_design_lab</small>
-  <h2>任せ方ワークシート<br><span style="font-size:15px">合意メモ ＋ 4週間スケジュール</span></h2>
+  <h2>任せ方ワークシート<br><span style="font-size:15px">合意メモ ＋ 4週間やることリスト</span></h2>
   <p>note記事の有料部分に記載したパスワードを入力してください。</p>
   <input type="text" id="pw" placeholder="パスワード" autocomplete="off" autocapitalize="off">
   <div class="err" id="pwerr"></div>
@@ -122,13 +122,13 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
 
 <header><div class="in">
  <small>care_design_lab ／ 休みの日に、電話が鳴らない事業所へ</small>
- <h1>任せ方ワークシート　合意メモ ＋ 4週間スケジュール</h1>
+ <h1>任せ方ワークシート　合意メモ ＋ 4週間やることリスト</h1>
 </div></header>
 
 <nav><div class="in" id="tabs">
  <button data-t="p0" class="on">使い方</button>
  <button data-t="p1">1 合意メモ</button>
- <button data-t="p2">2 4週間スケジュール</button>
+ <button data-t="p2">2 4週間やることリスト</button>
  <button data-t="p3">3 言葉の引き出し</button>
 </div></nav>
 
@@ -144,8 +144,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
   <tr><th>いつ</th><th>やること</th><th>使うシート</th></tr>
   <tr><td>1週目</td><td>面談で願いを聞き、任せる仕事を1つ決める</td><td>3 言葉の引き出し → 1 合意メモ</td></tr>
   <tr><td>2週目</td><td>合意メモを本人と一緒に書いて、任せる</td><td>1 合意メモ</td></tr>
-  <tr><td>3週目</td><td>週15分で振り返り、「行動＋成果」で伝える</td><td>2 4週間スケジュール</td></tr>
-  <tr><td>4週目</td><td>「私に一言」の欄から1つだけ、本人の判断に移す</td><td>1 合意メモ</td></tr>
+  <tr><td>3週目</td><td>週15分で振り返り、「行動＋成果」で伝える</td><td>2 4週間やることリスト</td></tr>
+  <tr><td>4週目</td><td>「私に一言」の欄から1つだけ、本人の判断に書き移す</td><td>1 合意メモ</td></tr>
  </table>
  <h3>3つのお約束</h3>
  <p><b>1. 合意メモは、本人と一緒に書く。</b>管理者が一人で書いて渡すと、ただの指示書になります。<br>
@@ -181,8 +181,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
   <b>あなたの判断でいい：</b>業務を教える順番／Aさんの1日の担当の割り振り／休憩のタイミング<br>
   <b>私に一言：</b>ご家族からの相談／事故・ヒヤリハットが起きたとき／Aさんが「辞めたい」と言ったとき／夜勤に入るタイミング
  </div></details>
- <p style="font-size:13.5px;color:var(--mut)" class="noprint">「私に一言」の項目にある <b style="color:var(--ac)">← 本人の判断へ</b> を押すと、左に移ります。その1行の移動が、育成です。</p>
- <div class="log" id="movelog"></div>
+ <div class="lead">4週間たってうまくいっていたら、「私に一言」から1つだけ消して、「あなたの判断で」に書き移してください。<b>その1行の移動が、育成です。</b>本人と一緒に、この画面を見ながら書き直すのがおすすめです。</div>
 
  <div class="card">
   <div class="row2">
@@ -197,10 +196,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
 
 <!-- 4週間 -->
 <section class="panel" id="p2">
- <h2>シート2　1人に絞って試す、4週間スケジュール</h2>
- <div class="lead">1週ごとに、やることは少しだけ。チェックをつけながら進めてください。<b>できなかった週があっても、その週をもう一度やれば大丈夫です。</b></div>
- <div class="prog"><i id="progbar"></i></div>
- <div style="font-size:13px;color:var(--mut)" id="progtxt"></div>
+ <h2>シート2　1人に絞って試す、4週間やることリスト</h2>
+ <div class="lead">1週ごとに、やることは3つだけ。終わったらチェックをつけてください。<b>できなかった週があっても、その週をもう一度やれば大丈夫です。</b><br>週ごとの様子や、伝えた言葉は、手帳やノートに一言メモしておくと、4週目の振り返りが楽になります。</div>
  <div id="weeks"></div>
 
  <h3>チーム全体で続ける2つの習慣</h3>
@@ -208,7 +205,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:va
  <div class="card"><div class="habit" id="habits"></div></div>
 
  <div class="cta noprint">
-  何人も同時に育てたくなったら、育成の記録・様子に応じたヒント・認定カードまで仕組みにした<a href="https://survivalmom.github.io/survival_mom/ikuseilog_lp.html" target="_blank" rel="noopener">育成ログ</a>もあります。<br>
+  <b>記録しながら続けたくなったら</b>　毎週の様子の記録、様子に合わせた「次の一手」のヒント、裁量がどれだけ広がったかの成長タイムライン、4週間後の認定カード。何人も同時に育てるための仕組みは、<a href="https://survivalmom.github.io/survival_mom/ikuseilog_lp.html" target="_blank" rel="noopener">育成ログ</a>にまとめています。<br>
   「声をかけたいのに、言葉が出てこない」ときは、<a href="https://survivalmom.github.io/survival_mom/cocolog_trial_v2.html" target="_blank" rel="noopener">ここログ 体験版</a>（無料）で次の声かけのヒントを試せます。
  </div>
 </section>
@@ -289,23 +286,11 @@ function zones(){
   ["me","ask"].forEach(z=>{
     const box=document.getElementById("z_"+z);
     box.innerHTML=data[z].map((v,i)=>`<div class="item">
-      ${z==="ask"?`<button class="mv" data-mv="${i}" title="本人の判断に移す">← 本人の判断へ</button>`:""}
       <input type="text" data-z="${z}" data-i="${i}" value="${esc(v)}" placeholder="${z==="me"?"例：業務を教える順番":"例：ご家族からの相談"}">
-      ${z==="me"?`<button class="mvb" data-back="${i}" title="私に一言に戻す">戻す</button>`:""}
       <button class="rm" data-rm="${z}" data-i="${i}" title="削除">✕</button></div>`).join("");
   });
   document.querySelectorAll("[data-z]").forEach(el=>el.oninput=()=>{data[el.dataset.z][+el.dataset.i]=el.value;save()});
   document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{data[b.dataset.rm].splice(+b.dataset.i,1);save();zones()});
-  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{
-    const v=data.ask[+b.dataset.mv];if(!v.trim()){alert("先に項目を書いてください");return}
-    data.ask.splice(+b.dataset.mv,1);data.me.push(v);data.moves.push({d:new Date().toLocaleDateString("ja-JP"),t:v,dir:"to_me"});save();zones();
-  });
-  document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{
-    const v=data.me[+b.dataset.back];if(!v.trim()){return}
-    data.me.splice(+b.dataset.back,1);data.ask.push(v);data.moves.push({d:new Date().toLocaleDateString("ja-JP"),t:v,dir:"to_ask"});save();zones();
-  });
-  const lg=document.getElementById("movelog");
-  lg.innerHTML=data.moves.length?"<b>線の動き</b><br>"+data.moves.map(m=>`${m.d}　「${esc(m.t)}」を ${m.dir==="to_me"?"<b>本人の判断に移した</b>":"いったん「私に一言」に戻した（一緒にやり直し）"}`).join("<br>"):"<b>線の動き</b><br>まだ動いていません。4週目に、1つだけ動かすのが目標です。";
 }
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{data[b.dataset.add].push("");save();zones()});
 
@@ -324,20 +309,14 @@ const W=[
   ["よかったことを「行動＋成果」で伝えた","「〇〇したから、□□になった」"],
   ["つまずきがあれば、線を一歩戻して一緒にやった","戻すのは失敗ではない"]]},
  {t:"4週目　線を一歩ずらす",s:"「私に一言」から1つ、本人の判断へ",todo:[
-  ["「私に一言」から1つを、本人の判断に移した","シート1の「← 本人の判断へ」ボタン"],
+  ["「私に一言」から1つを、本人の判断に移した","シート1で、本人と一緒に書き移す"],
   ["4週間後のゴールを本人と確認した",""],
   ["次の4週間で任せたいことを話し合った","同じ人で続けても、別の人に広げてもOK"]]}];
-const HINT={"順調":"この調子で大丈夫です。次の振り返りで、「私に一言」の欄から本人の判断に移せそうなものがないか、一緒に見てみましょう。","様子見":"判断はまだ急がなくて大丈夫。次の15分では、助言より先に「いま、どこで迷ってる？」と聞いてみてください。","つまずき":"線を一歩戻すタイミングかもしれません。任せる範囲を小さくして、一度一緒にやってから、もう一度渡しましょう。責めずに「一緒にやり直そう」で十分です。","大きく成長":"成長を言葉にして本人に返しましょう。「〇〇したから、□□になったね」と行動＋成果で。今週、線を一歩ずらしてもよさそうです。"};
 function weeks(){
   document.getElementById("weeks").innerHTML=W.map((w,k)=>`<div class="week">
    <div class="wh" data-w="${k}"><div><b>${w.t}</b><br><span>${w.s}</span></div><span id="wc${k}"></span></div>
    <div class="wb" id="wb${k}">
     ${w.todo.map((t,j)=>`<label class="todo"><input type="checkbox" name="w${k}_${j}"><div>${t[0]}${t[1]?`<small>${t[1]}</small>`:""}</div></label>`).join("")}
-    <label>本人の様子</label>
-    <div class="tags">${["大きく成長","順調","様子見","つまずき"].map(v=>`<label><input type="radio" name="w${k}_tag" value="${v}">${v}</label>`).join("")}</div>
-    <div class="hint" id="h${k}"></div>
-    <label>やったこと・気づいたこと</label><textarea name="w${k}_memo"></textarea>
-    <label>「行動＋成果」で伝えたこと</label><textarea name="w${k}_praise" style="min-height:56px" placeholder="〇〇さんが、△△したから、□□になった"></textarea>
    </div></div>`).join("");
   document.querySelectorAll(".wh").forEach(h=>h.onclick=()=>{const b=document.getElementById("wb"+h.dataset.w);b.style.display=b.style.display==="none"?"":"none"});
 }
@@ -347,11 +326,9 @@ function habits(){
    HB.map((h,i)=>`<span>${h}</span>`+[0,1,2,3].map(k=>`<div><input type="checkbox" name="hb${i}_${k}"></div>`).join("")).join("");
 }
 function calc(){
-  let done=0,all=0;
-  W.forEach((w,k)=>{let d=0;w.todo.forEach((t,j)=>{all++;if(data[`w${k}_${j}`])d++});done+=d;document.getElementById("wc"+k).textContent=`${d}/${w.todo.length}`;
-   const tg=data[`w${k}_tag`],h=document.getElementById("h"+k);if(tg){h.style.display="block";h.textContent="💡 "+HINT[tg]}else h.style.display="none"});
-  document.getElementById("progbar").style.width=(done/all*100)+"%";
-  document.getElementById("progtxt").textContent=`${done} / ${all} できました`;
+  
+  W.forEach((w,k)=>{let d=0;w.todo.forEach((t,j)=>{if(data[`w${k}_${j}`])d++});document.getElementById("wc"+k).textContent=`${d}/${w.todo.length}`;
+});
 }
 function bind(){
   document.querySelectorAll("main [name]").forEach(el=>{
