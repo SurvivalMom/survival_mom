@@ -7,6 +7,13 @@
  * GROQ_API_KEY が無ければ、これまでどおり Gemini だけを使う。
  *
  * 設定手順は workers/README.md を参照。
+ *
+ * 合言葉（x-sm-key）つきの呼び出しだけ、Gemini で画像・動画も作れる（body.gen）。
+ *   gen: 'image'        { prompt, aspectRatio?, model? }  → { image, mime }（base64）
+ *   gen: 'video'        { prompt, aspectRatio?, model?, durationSeconds?, negativePrompt? } → { operation }
+ *   gen: 'video_status' { operation } → { done, error?, has_video }
+ *   gen: 'video_file'   { operation } → mp4 のバイト列（鍵は Worker の外に出さない）
+ * 公開ページ（ブラウザ）からは使えない。使った分は GEMINI_API_KEY の Google のプロジェクトに課金される。
  */
 
 const ALLOWED_ORIGINS = ['https://survivalmom.github.io'];
@@ -27,6 +34,13 @@ const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 // 動画（リールの冒頭数秒・音つき）。video: true のアプリだけ。Gemini は動画を音ごと見られる。Groq には送らない
 const MAX_VIDEO_CHARS = 8_000_000; // base64（約6MB）
 const VIDEO_MIMES = ['video/mp4'];
+
+// 画像・動画の生成（合言葉つきの呼び出しだけ）。使ってよいモデルを決めておく（先頭が既定）
+const IMAGE_MODELS = ['gemini-2.5-flash-image', 'imagen-4.0-generate-001'];
+const VIDEO_MODELS = ['veo-3.0-generate-001', 'veo-3.0-fast-generate-001', 'veo-3.1-generate-preview', 'veo-3.1-fast-generate-preview'];
+const ASPECTS      = ['9:16', '16:9', '1:1', '3:4', '4:3'];
+const MAX_GEN_PROMPT = 8000;
+const GEMINI_BASE  = 'https://generativelanguage.googleapis.com/v1beta';
 
 export default {
   async fetch(request, env) {
@@ -53,6 +67,11 @@ export default {
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+    if (body && body.gen) {
+      if (!viaServer) return json({ error: 'forbidden_gen' }, 403);
+      if (!env.GEMINI_API_KEY) return json({ error: 'missing_api_key' }, 500);
+      return generate(body, env.GEMINI_API_KEY, json, cors);
+    }
     const app    = body && body.app;
     const prompt = body && body.prompt;
     const conf   = Object.prototype.hasOwnProperty.call(APPS, app) ? APPS[app] : null;
@@ -152,4 +171,77 @@ async function askGroq(key, prompt, maxTokens, wantJson) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 画像・動画の生成。エラーは Gemini のエラー文の先頭だけ返す（キーなどは含まれない）
+async function generate(body, key, json, cors) {
+  const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+  const aspect = ASPECTS.includes(body.aspectRatio) ? body.aspectRatio : '9:16';
+  const call = async (url, init) => {
+    let res, data;
+    try { res = await fetch(url, init); data = await res.json(); } catch { return { err: json({ error: 'upstream_unreachable' }, 502) }; }
+    if (!res.ok) {
+      const detail = data && data.error && typeof data.error.message === 'string' ? data.error.message.slice(0, 300) : undefined;
+      return { err: json({ error: 'upstream_error', status: res.status, detail }, 502) };
+    }
+    return { data };
+  };
+  const okPrompt = p => typeof p === 'string' && p.trim() && p.length <= MAX_GEN_PROMPT;
+  const okOp = op => typeof op === 'string' && /^models\/[a-z0-9.\-]+\/operations\/[A-Za-z0-9_\-]+$/.test(op);
+
+  if (body.gen === 'image') {
+    if (!okPrompt(body.prompt)) return json({ error: 'bad_prompt' }, 400);
+    const model = IMAGE_MODELS.includes(body.model) ? body.model : IMAGE_MODELS[0];
+    if (model.startsWith('imagen')) {
+      const r = await call(`${GEMINI_BASE}/models/${model}:predict`, { method: 'POST', headers,
+        body: JSON.stringify({ instances: [{ prompt: body.prompt }], parameters: { sampleCount: 1, aspectRatio: aspect } }) });
+      if (r.err) return r.err;
+      const p = r.data.predictions && r.data.predictions[0];
+      if (!p || !p.bytesBase64Encoded) return json({ error: 'no_image' }, 502);
+      return json({ image: p.bytesBase64Encoded, mime: p.mimeType || 'image/png', model });
+    }
+    const r = await call(`${GEMINI_BASE}/models/${model}:generateContent`, { method: 'POST', headers,
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: body.prompt }] }],
+        generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: aspect } } }) });
+    if (r.err) return r.err;
+    const parts = (r.data.candidates && r.data.candidates[0] && r.data.candidates[0].content && r.data.candidates[0].content.parts) || [];
+    const img = parts.map(p => p.inlineData || p.inline_data).find(Boolean);
+    if (!img) return json({ error: 'no_image' }, 502);
+    return json({ image: img.data, mime: img.mimeType || img.mime_type || 'image/png', model });
+  }
+
+  if (body.gen === 'video') {
+    if (!okPrompt(body.prompt)) return json({ error: 'bad_prompt' }, 400);
+    const model = VIDEO_MODELS.includes(body.model) ? body.model : VIDEO_MODELS[0];
+    const parameters = { aspectRatio: aspect };
+    const d = Number(body.durationSeconds);
+    if ([4, 5, 6, 8].includes(d)) parameters.durationSeconds = d;
+    if (typeof body.negativePrompt === 'string' && body.negativePrompt.length <= 1000) parameters.negativePrompt = body.negativePrompt;
+    const r = await call(`${GEMINI_BASE}/models/${model}:predictLongRunning`, { method: 'POST', headers,
+      body: JSON.stringify({ instances: [{ prompt: body.prompt }], parameters }) });
+    if (r.err) return r.err;
+    if (!r.data.name) return json({ error: 'no_operation' }, 502);
+    return json({ operation: r.data.name, model });
+  }
+
+  if (body.gen === 'video_status' || body.gen === 'video_file') {
+    if (!okOp(body.operation)) return json({ error: 'bad_operation' }, 400);
+    const r = await call(`${GEMINI_BASE}/${body.operation}`, { headers });
+    if (r.err) return r.err;
+    const op = r.data;
+    const sample = op.response && op.response.generateVideoResponse && op.response.generateVideoResponse.generatedSamples
+      && op.response.generateVideoResponse.generatedSamples[0];
+    const uri = sample && sample.video && sample.video.uri;
+    if (body.gen === 'video_status') {
+      const error = op.error && op.error.message ? String(op.error.message).slice(0, 300) : undefined;
+      const filtered = op.response && op.response.generateVideoResponse && op.response.generateVideoResponse.raiMediaFilteredReasons;
+      return json({ done: !!op.done, error, filtered, has_video: !!uri });
+    }
+    if (!uri || !uri.startsWith('https://generativelanguage.googleapis.com/')) return json({ error: 'no_video' }, 404);
+    let res;
+    try { res = await fetch(uri, { headers: { 'x-goog-api-key': key }, redirect: 'follow' }); } catch { return json({ error: 'upstream_unreachable' }, 502); }
+    if (!res.ok) return json({ error: 'upstream_error', status: res.status }, 502);
+    return new Response(res.body, { status: 200, headers: { ...cors, 'Content-Type': 'video/mp4' } });
+  }
+  return json({ error: 'unknown_gen' }, 400);
 }
