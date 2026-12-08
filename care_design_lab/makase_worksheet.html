@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<script>function smHash(s){var r=function(x,n){return(x>>>n)|(x<<(32-n))},K=[],H=[],p=2,c=0,i,j;while(c<64){for(i=2;i*i<=p;i++)if(p%i==0)break;if(i*i>p){if(c<8)H[c]=(Math.pow(p,.5)*4294967296)|0;K[c++]=(Math.pow(p,1/3)*4294967296)|0}p++}var b=unescape(encodeURIComponent(String(s))),L=b.length*8,w=[];b+='\x80';while(b.length%64-56)b+='\x00';for(i=0;i<b.length;i++)w[i>>2]|=b.charCodeAt(i)<<((3-i%4)*8);w.push((L/4294967296)|0,L|0);for(j=0;j<w.length;j+=16){var a=H.slice(0),W=w.slice(j,j+16);for(i=0;i<64;i++){if(i>15){var x=W[i-15],y=W[i-2];W[i]=(W[i-16]+(r(x,7)^r(x,18)^(x>>>3))+W[i-7]+(r(y,17)^r(y,19)^(y>>>10)))|0}var t1=(a[7]+(r(a[4],6)^r(a[4],11)^r(a[4],25))+((a[4]&a[5])^(~a[4]&a[6]))+K[i]+W[i])|0,t2=((r(a[0],2)^r(a[0],13)^r(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;a=[(t1+t2)|0].concat(a);a[4]=(a[4]+t1)|0;a.pop()}for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0}var o='';for(i=0;i<8;i++)o+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return o}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>任せ方ワークシート｜care_design_lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#2f6f68;--ac2:#e7f1ef;--ink:#2f2a27;--mut:#6f6760;--line:#d6d2cb;--bg:#fbf7ef;--card:#fff;--ex:#8a5a2b;--exbg:#fbf1e4;--warn:#fff6dc;--or:#d9825b;--or2:#fbeee6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;font-size:16px;line-height:1.75}
+header{background:var(--ac);color:#fff;padding:18px 16px 14px}
+header .in{max-width:860px;margin:0 auto}
+header small{opacity:.85;font-size:13px}
+header h1{margin:2px 0 0;font-size:21px;line-height:1.4}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:860px;margin:0 auto;display:flex;gap:4px;padding:8px 12px}
+nav button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;flex:none}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:860px;margin:0 auto;padding:16px 16px 60px}
+.panel{display:none}.panel.on{display:block}
+h2{color:var(--ac);font-size:22px;margin:8px 0 6px;line-height:1.4}
+h3{font-size:17px;margin:26px 0 8px;border-left:4px solid var(--ac);padding-left:10px}
+.lead{background:var(--ac2);border-radius:10px;padding:12px 14px;font-size:14px;margin:10px 0 6px}
+.lead b{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+label .h{font-weight:500;color:var(--mut);font-size:12.5px}
+textarea,input[type=text],input[type=date],select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fffdf9;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid #9cc7bf;border-color:var(--ac)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+details.ex{margin-top:6px;font-size:14px}
+details.ex summary{cursor:pointer;color:var(--ex);font-weight:700;list-style:none}
+details.ex summary::before{content:"▶ ";font-size:11px}
+details.ex[open] summary::before{content:"▼ "}
+details.ex div{background:var(--exbg);border-radius:8px;padding:8px 12px;margin-top:6px;color:var(--ex)}
+.note{background:var(--warn);border:1px solid #ecd9a0;border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0}
+.btn{display:inline-block;border:none;border-radius:24px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--ac);color:#fff}
+.btn.sub{background:#fff;color:var(--ac);border:1.5px solid var(--ac)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn.danger{background:#fff;color:#a4442c;border:1.5px solid #d9a08f}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.saved{font-size:12.5px;color:var(--mut)}
+table.guide{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+table.guide th,table.guide td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+table.guide th{background:var(--ac2);color:var(--ac)}
+/* 境界線 */
+.border{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.border{grid-template-columns:1fr}}
+.zone{border-radius:12px;padding:12px;border:2px solid}
+.zone.me{border-color:var(--ac);background:var(--ac2)}
+.zone.ask{border-color:var(--or);background:var(--or2)}
+.zone h4{margin:0 0 6px;font-size:15px}
+.zone.me h4{color:var(--ac)}.zone.ask h4{color:#a65a35}
+.item{display:flex;gap:6px;align-items:center;margin:6px 0}
+.item input{flex:1}
+.item button{flex:none;border:none;border-radius:16px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.mv{background:var(--ac);color:#fff}
+.mvb{background:#fff;color:#a65a35;border:1px solid #e3b79f!important}
+.rm{background:none;color:var(--mut)}
+.moved{font-size:12px;color:var(--ac);font-weight:700}
+.log{font-size:13.5px;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
+.log b{color:var(--ac)}
+/* 週 */
+.week{border:1px solid var(--line);border-radius:12px;background:#fff;margin:12px 0;overflow:hidden}
+.week .wh{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ac2);padding:10px 14px;cursor:pointer}
+.week .wh b{color:var(--ac);font-size:16px}
+.week .wh span{font-size:12.5px;color:var(--mut)}
+.week .wb{padding:4px 14px 14px}
+.todo{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.todo input{margin-top:6px;width:18px;height:18px;flex:none;accent-color:var(--ac)}
+.todo small{display:block;color:var(--mut);font-size:12.5px}
+.pill{display:inline-block;font-size:12px;border-radius:12px;padding:1px 9px;background:var(--or2);color:#a65a35;margin-left:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags label{font-weight:500;margin:0;border:1px solid var(--line);border-radius:20px;padding:4px 12px;cursor:pointer;background:#fff;font-size:14px}
+.tags input{margin-right:4px}
+.tags label:has(input:checked){background:var(--ac);color:#fff;border-color:var(--ac)}
+.hint{background:var(--ac2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px;display:none}
+.prog{height:8px;background:#e9e4dc;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.prog i{display:block;height:100%;background:var(--ac);width:0}
+.habit{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center;font-size:14px}
+.habit div{text-align:center}
+.habit input{width:20px;height:20px;accent-color:var(--ac)}
+.ref li{margin:4px 0}
+.cta{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;margin:10px 0;font-size:14px}
+.cta a{color:var(--ac);font-weight:700}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:12px;color:var(--mut)}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+#gate .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 22px;max-width:380px;width:100%;text-align:center}
+#gate h2{font-size:19px}
+#gate p{font-size:14px;color:var(--mut)}
+#gate .err{color:#a4442c;font-size:13px;min-height:1.4em}
+@media print{
+ #gate,nav,.tools,header small,details.ex,.rm,.mv,.mvb,.noprint{display:none!important}
+ body{background:#fff;font-size:12px}
+ header{background:#fff;color:var(--ac);padding:0 0 8px}
+ .panel{display:block!important;page-break-after:always}
+ #p0{display:none!important}
+ .card,.week,.zone{break-inside:avoid}
+ .week .wb{display:block!important}
+ textarea,input[type=text],input[type=date],select{border:none;border-bottom:1px solid #999;border-radius:0;background:#fff;padding:2px 0;min-height:0}
+ .hint{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+ <div class="box">
+  <small style="color:var(--ac)">care_design_lab</small>
+  <h2>任せ方ワークシート<br><span style="font-size:15px">合意メモ ＋ 4週間やることリスト</span></h2>
+  <p>note記事の有料部分に記載したパスワードを入力してください。</p>
+  <input type="text" id="pw" placeholder="パスワード" autocomplete="off" autocapitalize="off">
+  <div class="err" id="pwerr"></div>
+  <button class="btn" id="pwbtn" style="width:100%">ひらく</button>
+ </div>
+</div>
+
+<header><div class="in">
+ <small>care_design_lab ／ 休みの日に、電話が鳴らない事業所へ</small>
+ <h1>任せ方ワークシート　合意メモ ＋ 4週間やることリスト</h1>
+</div></header>
+
+<nav><div class="in" id="tabs">
+ <button data-t="p0" class="on">使い方</button>
+ <button data-t="p1">1 合意メモ</button>
+ <button data-t="p2">2 4週間やることリスト</button>
+ <button data-t="p3">3 言葉の引き出し</button>
+</div></nav>
+
+<main>
+
+<!-- 使い方 -->
+<section class="panel on" id="p0">
+ <h2>まずは1人だけ、4週間</h2>
+ <p>全員にやろうとすると続きません。このワークシートは、<b>1人の職員に、1つの仕事を任せる</b>ところから始めます。</p>
+ <div class="lead"><b>育成とは、裁量を少しずつずらしていくこと。</b><br>最初に「ここまでは、あなたの判断でいい」という線を引く。うまくいったら、線を一歩だけ先にずらす。つまずいたら、一歩戻して、また一緒にやる。</div>
+ <h3>流れ</h3>
+ <table class="guide">
+  <tr><th>いつ</th><th>やること</th><th>使うシート</th></tr>
+  <tr><td>1週目</td><td>面談で願いを聞き、任せる仕事を1つ決める</td><td>3 言葉の引き出し → 1 合意メモ</td></tr>
+  <tr><td>2週目</td><td>合意メモを本人と一緒に書いて、任せる</td><td>1 合意メモ</td></tr>
+  <tr><td>3週目</td><td>週15分で振り返り、「行動＋成果」で伝える</td><td>2 4週間やることリスト</td></tr>
+  <tr><td>4週目</td><td>「私に一言」の欄から1つだけ、本人の判断に書き移す</td><td>1 合意メモ</td></tr>
+ </table>
+ <h3>3つのお約束</h3>
+ <p><b>1. 合意メモは、本人と一緒に書く。</b>管理者が一人で書いて渡すと、ただの指示書になります。<br>
+ <b>2. 「私に一言」の欄は、最初は多めでいい。</b>減らしていくことが育成です。<br>
+ <b>3. つまずいたら、線を戻していい。</b>戻すのは失敗ではなく、一緒にやり直すことです。</p>
+ <div class="note">入力した内容は<b>この端末のブラウザにだけ</b>自動で保存されます（ほかの人には見えません）。別の端末やブラウザには引き継がれません。本人と共有するときや、紙で残したいときは「印刷・PDF保存」をご利用ください。</div>
+ <p>各欄の下の <span style="color:var(--ex);font-weight:700">▶ 記入例</span> を押すと、架空の特別養護老人ホームで、新人の教育係を任せる場合の例が見られます。</p>
+</section>
+
+<!-- 合意メモ -->
+<section class="panel" id="p1">
+ <h2>シート1　「ここまでは、あなたの判断で」合意メモ</h2>
+ <div class="lead">口で伝えるだけだと、1週間後にはお互い忘れています。<b>本人と一緒に書いて、紙に残す</b>のがコツです。</div>
+ <div class="card">
+  <div class="row2">
+   <div><label>任せる人</label><input type="text" name="m_who" placeholder="例：Bさん（入職3年目）"></div>
+   <div><label>書いた日</label><input type="date" name="m_date"></div>
+  </div>
+  <label>任せる仕事</label><textarea name="m_task" style="min-height:56px"></textarea>
+  <details class="ex"><summary>記入例</summary><div>新人Aさんの、最初の1か月の教育係</div></details>
+  <label>なぜ、あなたに頼むのか <span class="h">「誰でもいい仕事」ではなく「あなたに頼んでいる仕事」だと伝わるように</span></label><textarea name="m_why"></textarea>
+  <details class="ex"><summary>記入例</summary><div>Bさんは自分が新人だったときの気持ちをよく覚えているから。人を育てる経験をしてほしくて、お願いしたい。</div></details>
+ </div>
+
+ <h3>裁量の境界線</h3>
+ <div class="border">
+  <div class="zone me"><h4>ここまでは、あなたの判断でいい</h4><div id="z_me"></div>
+   <button class="btn sub sm noprint" data-add="me">＋ 追加</button></div>
+  <div class="zone ask"><h4>ここからは、私に一言ちょうだい</h4><div id="z_ask"></div>
+   <button class="btn sub sm noprint" data-add="ask" style="color:#a65a35;border-color:#d9a08f">＋ 追加</button></div>
+ </div>
+ <details class="ex"><summary>記入例</summary><div>
+  <b>あなたの判断でいい：</b>業務を教える順番／Aさんの1日の担当の割り振り／休憩のタイミング<br>
+  <b>私に一言：</b>ご家族からの相談／事故・ヒヤリハットが起きたとき／Aさんが「辞めたい」と言ったとき／夜勤に入るタイミング
+ </div></details>
+ <div class="lead">4週間たってうまくいっていたら、「私に一言」から1つだけ消して、「あなたの判断で」に書き移してください。<b>その1行の移動が、育成です。</b>本人と一緒に、この画面を見ながら書き直すのがおすすめです。</div>
+
+ <div class="card">
+  <div class="row2">
+   <div><label>一緒に振り返るタイミング</label><input type="text" name="m_when" placeholder="例：毎週金曜 15:00〜15:15"></div>
+   <div><label>4週間の最終日</label><input type="date" name="m_end"></div>
+  </div>
+  <label>4週間後に、こうなっていたらOK <span class="h">本人が「できた」と分かる、1つのこと</span></label><textarea name="m_goal" style="min-height:56px"></textarea>
+  <details class="ex"><summary>記入例</summary><div>Aさんが、午前の業務（起床介助〜朝食〜口腔ケア）を一人で回せている。</div></details>
+  <label>本人のひとこと <span class="h">任されてみて、どう思ったか</span></label><textarea name="m_voice" style="min-height:56px"></textarea>
+ </div>
+</section>
+
+<!-- 4週間 -->
+<section class="panel" id="p2">
+ <h2>シート2　1人に絞って試す、4週間やることリスト</h2>
+ <div class="lead">1週ごとに、やることは3つだけ。終わったらチェックをつけてください。<b>できなかった週があっても、その週をもう一度やれば大丈夫です。</b><br>週ごとの様子や、伝えた言葉は、手帳やノートに一言メモしておくと、4週目の振り返りが楽になります。</div>
+ <div id="weeks"></div>
+
+ <h3>チーム全体で続ける2つの習慣</h3>
+ <p style="font-size:14px;margin:0 0 6px">1人の育成と並行して、この2つだけ。できた週にチェックをつけます。</p>
+ <div class="card"><div class="habit" id="habits"></div></div>
+
+ <div class="cta noprint">
+  <b>記録しながら続けたくなったら</b>　毎週の様子の記録、様子に合わせた「次の一手」のヒント、裁量がどれだけ広がったかの成長タイムライン、4週間後の認定カード。何人も同時に育てるための仕組みは、<a href="https://survivalmom.github.io/survival_mom/ikuseilog_lp.html" target="_blank" rel="noopener">育成ログ</a>にまとめています。<br>
+  <b>「声をかけたいのに、言葉が出てこない」ときは</b>　<a href="https://survivalmom.github.io/survival_mom/cocolog_trial_v2.html" target="_blank" rel="noopener">ここログ</a>は、評価のためではなく、「関係を壊さないため」の対話記録ツールです。気になった場面をメモするだけで、次の声かけのヒントが表示されます。<a href="https://survivalmom.github.io/survival_mom/cocolog_trial_v2.html" target="_blank" rel="noopener">体験版</a>は登録なしで試せます。
+ </div>
+</section>
+
+<!-- 言葉の引き出し -->
+<section class="panel" id="p3">
+ <h2>シート3　言葉の引き出し</h2>
+ <div class="lead">明日、何て言えばいいか迷ったときに開くページです。記事の有料部分から、よく使うものを抜き出しました。</div>
+ <h3>面談で願いを聞く（1回に1〜2問）</h3>
+ <ul class="ref">
+  <li>1年後、どんな働き方ができていたらうれしい？</li>
+  <li>この仕事で、いつか「できるようになりたい」と思っていることはある？</li>
+  <li>「これ、自分で決めていいのかな」と迷うことはある？</li>
+  <li>困ったとき、最初に誰に相談してる？</li>
+  <li>利用者さんやご家族に言われて、うれしかった言葉は？</li>
+ </ul>
+ <p style="font-size:14px">答えを聞いたら、評価もアドバイスもせずに「そうなんだ、教えてくれてありがとう」で一度受け止める。</p>
+ <h3>任せるときの3つの言葉</h3>
+ <ul class="ref">
+  <li><b>なぜ：</b>「〇〇さんに、人を育てる経験をしてほしくてお願いしたいの」</li>
+  <li><b>どこまで：</b>「ここまでは、〇〇さんの判断でいい。ここからは、私に一言ちょうだい」</li>
+  <li><b>いつ：</b>「毎週金曜の15分だけ、困っていることを一緒に整理しよう」</li>
+ </ul>
+ <h3>「行動＋成果」で伝える</h3>
+ <div class="card" style="font-size:15px">
+  ×「頑張ってたね」「よかったよ」<br>
+  ○「<b>〇〇さんが、△△したから</b>（行動）、<b>□□になった</b>（成果）。ありがとう」<br>
+  <span style="font-size:13.5px;color:var(--mut)">例：Bさんが、Aさんに先に手順を見せてから任せてくれたから、Aさんが朝の口腔ケアを一人でできるようになったね。</span>
+ </div>
+ <h3>報告を受けたときの最初の一言</h3>
+ <div class="card" style="font-size:15px">「教えてくれてありがとう」<br><span style="font-size:13.5px;color:var(--mut)">原因を聞くのは、そのあとで大丈夫です。</span></div>
+ <h3>申し送りの台本（今日のファインプレー・1分）</h3>
+ <div class="card" style="font-size:15px">「最後に、今日のファインプレーを1つだけ。午前中、〇〇さんが、△△さんの入浴の前に『寒くないですか』って声をかけてくれて、△△さん、いつもより嫌がらずに入ってくれました。あの声かけ、みんなもまねしてみてください。以上です、今日もありがとうございました」</div>
+</section>
+
+<div class="tools noprint">
+ <button class="btn" onclick="window.print()">印刷・PDF保存</button>
+ <button class="btn danger" id="clear">入力をすべて消去</button>
+ <span class="saved" id="saved"></span>
+</div>
+</main>
+
+<footer>
+ © care_design_lab　ご購入者さまご自身の事業所でのご利用に限ります。無断での転載・再配布はご遠慮ください。
+</footer>
+
+<script>
+(function(){
+const PW_HASH="c812a4de397488e5db7589091dd4469c842b54ef4ee31b9659e54e456202e617";
+const KEY="cdl_makase_ws_v1",UNLOCK="cdl_makase_ws_unlocked";
+const gate=document.getElementById("gate");
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function tryPw(){
+  const v=document.getElementById("pw").value.trim();
+  if(smHash(v)===PW_HASH){store(UNLOCK,PW_HASH);gate.style.display="none"}
+  else document.getElementById("pwerr").textContent="パスワードが違います。半角で入力してください。";
+}
+if(load(UNLOCK)===PW_HASH) gate.style.display="none";
+document.getElementById("pwbtn").onclick=tryPw;
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw()});
+
+const tabs=document.querySelectorAll("#tabs button");
+function show(id){tabs.forEach(b=>b.classList.toggle("on",b.dataset.t===id));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===id));store(KEY+"_tab",id);window.scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+let data={};
+try{data=JSON.parse(load(KEY)||"{}")}catch(e){data={}}
+if(!Array.isArray(data.me))data.me=["","",""];
+if(!Array.isArray(data.ask))data.ask=["","",""];
+if(!Array.isArray(data.moves))data.moves=[];
+let timer;
+function save(){store(KEY,JSON.stringify(data));const s=document.getElementById("saved");s.textContent="自動保存しました";clearTimeout(timer);timer=setTimeout(()=>s.textContent="",1500)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ===== 境界線 =====
+function zones(){
+  ["me","ask"].forEach(z=>{
+    const box=document.getElementById("z_"+z);
+    box.innerHTML=data[z].map((v,i)=>`<div class="item">
+      <input type="text" data-z="${z}" data-i="${i}" value="${esc(v)}" placeholder="${z==="me"?"例：業務を教える順番":"例：ご家族からの相談"}">
+      <button class="rm" data-rm="${z}" data-i="${i}" title="削除">✕</button></div>`).join("");
+  });
+  document.querySelectorAll("[data-z]").forEach(el=>el.oninput=()=>{data[el.dataset.z][+el.dataset.i]=el.value;save()});
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{data[b.dataset.rm].splice(+b.dataset.i,1);save();zones()});
+}
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{data[b.dataset.add].push("");save();zones()});
+
+// ===== 4週間 =====
+const W=[
+ {t:"1週目　設計図を描く",s:"願いを聞いて、任せる仕事を決める",todo:[
+  ["面談で「1年後、どんな働き方ができていたらうれしい？」と聞いた","答えは評価せず「教えてくれてありがとう」で受け止める"],
+  ["任せる仕事を1つに絞った","シート1の「任せる仕事」に書く"],
+  ["「なぜ、あなたに頼むのか」を自分の言葉で書いた",""]]},
+ {t:"2週目　線を引いて、任せる",s:"合意メモを本人と一緒に書く",todo:[
+  ["合意メモを本人と一緒に書いた","「私に一言」の欄は多めでOK"],
+  ["頼むときに、意味付けの一言を添えた","例：「〇〇さんの力が、ここで活きる」"],
+  ["振り返りの日時を決めて、カレンダーに入れた","例：毎週金曜15分"]]},
+ {t:"3週目　振り返って、伝える",s:"週15分で整理し、行動＋成果で伝える",todo:[
+  ["15分の振り返りをした","困っていることを一緒に整理する"],
+  ["よかったことを「行動＋成果」で伝えた","「〇〇したから、□□になった」"],
+  ["つまずきがあれば、線を一歩戻して一緒にやった","戻すのは失敗ではない"]]},
+ {t:"4週目　線を一歩ずらす",s:"「私に一言」から1つ、本人の判断へ",todo:[
+  ["「私に一言」から1つを、本人の判断に移した","シート1で、本人と一緒に書き移す"],
+  ["4週間後のゴールを本人と確認した",""],
+  ["次の4週間で任せたいことを話し合った","同じ人で続けても、別の人に広げてもOK"]]}];
+function weeks(){
+  document.getElementById("weeks").innerHTML=W.map((w,k)=>`<div class="week">
+   <div class="wh" data-w="${k}"><div><b>${w.t}</b><br><span>${w.s}</span></div><span id="wc${k}"></span></div>
+   <div class="wb" id="wb${k}">
+    ${w.todo.map((t,j)=>`<label class="todo"><input type="checkbox" name="w${k}_${j}"><div>${t[0]}${t[1]?`<small>${t[1]}</small>`:""}</div></label>`).join("")}
+   </div></div>`).join("");
+  document.querySelectorAll(".wh").forEach(h=>h.onclick=()=>{const b=document.getElementById("wb"+h.dataset.w);b.style.display=b.style.display==="none"?"":"none"});
+}
+const HB=["報告への最初の一言を「ありがとう」にした","申し送りで「今日のファインプレー」を話した"];
+function habits(){
+  document.getElementById("habits").innerHTML="<div></div>"+[1,2,3,4].map(n=>`<div><b style="font-size:12.5px;white-space:nowrap">${n}週</b></div>`).join("")+
+   HB.map((h,i)=>`<span>${h}</span>`+[0,1,2,3].map(k=>`<div><input type="checkbox" name="hb${i}_${k}"></div>`).join("")).join("");
+}
+function calc(){
+  
+  W.forEach((w,k)=>{let d=0;w.todo.forEach((t,j)=>{if(data[`w${k}_${j}`])d++});document.getElementById("wc"+k).textContent=`${d}/${w.todo.length}`;
+});
+}
+function bind(){
+  document.querySelectorAll("main [name]").forEach(el=>{
+    const v=data[el.name];
+    if(el.type==="checkbox")el.checked=!!v;else if(el.type==="radio")el.checked=(v===el.value);else if(v!==undefined)el.value=v;
+    el.addEventListener(el.type==="checkbox"||el.type==="radio"?"change":"input",()=>{
+      if(el.type==="checkbox")data[el.name]=el.checked;else if(el.type==="radio"){if(el.checked)data[el.name]=el.value}else data[el.name]=el.value;
+      save();calc();
+    });
+  });
+}
+weeks();habits();zones();bind();calc();
+const t=load(KEY+"_tab");if(t&&document.getElementById(t))show(t);
+document.getElementById("clear").onclick=()=>{if(confirm("入力した内容をすべて消去します。よろしいですか？")){data={me:["","",""],ask:["","",""],moves:[]};save();location.reload()}};
+})();
+</script>
+</body>
+</html>
