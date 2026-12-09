@@ -6,7 +6,7 @@ survival_mom_diary の投稿ごとに、リールのサムネ（9:16）を下の
 ## 手順
 1. 下のプロンプトの `Input Title`・`Hook phrase`・`[BOTTOM_LEFT_SUBJECT]` を埋めて、Canva の画像生成（9:16）で作る
    - **Canva が上限に達したとき（または Claude に任せるとき）**：埋めたプロンプトをファイルに保存して
-     `python3 content/_playbook/gen_image.py プロンプト.txt 背景.png` を実行する（Gemini で 9:16 の絵をつくり、1080×1920 で書き出す。1枚約0.04ドル）。
+     `python3 content/_playbook/gen_image.py プロンプト.txt 背景.png` を実行する（まず無料の Cloudflare Workers AI、使い切った日は Gemini（1枚約0.04ドル）で 9:16 の絵をつくり、1080×1920 で書き出す）。
      Claude Code のクラウド環境なら、合言葉が自動で付くのでそのまま動く
    - Input Title：その回のキャプションの1行目など、タイトルにしたい日本語
    - Hook phrase：タイトルの中で一番感情が動く、スクロールを止める言葉（1つ）

@@ -16,6 +16,8 @@ const GROQ_MODEL      = 'openai/gpt-oss-120b'; // Groq の無料枠で使える�
 const GROQ_TIMEOUT_MS = 20000;                 // これ以上かかったら Gemini に切り替える
 // 画像づくり（リールのサムネなど）。お金がかかるので、合言葉つきの呼び出し（Claude の作業場）からだけ受け付ける
 const IMAGE_MODEL     = 'gemini-2.5-flash-image';
+// 先に試す無料の画像AI（Cloudflare Workers AI。1日 10,000 Neurons まで無料＝この大きさで1日6枚ほど）
+const FREE_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
 const IMAGE_RATIOS    = ['9:16', '16:9', '1:1', '4:5', '3:4', '4:3', '2:3', '3:2'];
 
 // アプリごとの上限。images は「画像を一緒に送ってよい枚数」（0 = 文字だけ）
@@ -53,7 +55,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST')    return json({ error: 'method_not_allowed' }, 405);
     if (!allowed && !viaServer)       return json({ error: 'forbidden_origin' }, 403);
-    if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) return json({ error: 'missing_api_key' }, 500);
+    if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY && !env.AI) return json({ error: 'missing_api_key' }, 500);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
@@ -61,10 +63,16 @@ export default {
     // 画像をつくる依頼：{ mode: 'image', prompt, aspect_ratio }
     if (body && body.mode === 'image') {
       if (!viaServer) return json({ error: 'image_server_only' }, 403);
-      if (!env.GEMINI_API_KEY) return json({ error: 'missing_api_key' }, 500);
+      if (!env.GEMINI_API_KEY && !env.AI) return json({ error: 'missing_api_key' }, 500);
       const p = body.prompt;
       if (typeof p !== 'string' || !p.trim() || p.length > 8000) return json({ error: 'bad_prompt' }, 400);
       const ratio = IMAGE_RATIOS.includes(body.aspect_ratio) ? body.aspect_ratio : '9:16';
+      // ① 無料の Workers AI（バインディング名 AI が設定されているとき）。だめなら ② 有料の Gemini
+      if (env.AI) {
+        const free = await freeImage(env.AI, p, ratio);
+        if (free) return json({ image: free, model: FREE_IMAGE_MODEL, provider: 'workers-ai' });
+      }
+      if (!env.GEMINI_API_KEY) return json({ error: 'upstream_error', detail: 'free_image_failed_and_no_gemini_key' }, 502);
       const model = typeof env.IMAGE_MODEL === 'string' && env.IMAGE_MODEL ? env.IMAGE_MODEL : IMAGE_MODEL;
       let r, d;
       try {
@@ -188,5 +196,30 @@ async function askGroq(key, prompt, maxTokens, wantJson) {
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Workers AI の FLUX.2 [klein] で絵をつくる。うまくいけば { mime, data }、だめなら null（Gemini に切り替える）
+async function freeImage(ai, prompt, ratio) {
+  try {
+    // 長い辺を 1904 にして、縦横比に合わせる（16 の倍数・256〜1920 の範囲）
+    const [a, b] = ratio.split(':').map(Number);
+    const long = 1904;
+    const short = Math.max(256, Math.round((long * Math.min(a, b) / Math.max(a, b)) / 16) * 16);
+    const width  = a >= b ? long : short;
+    const height = a >= b ? short : long;
+    const form = new FormData();
+    form.append('prompt', prompt.slice(0, 2048));
+    form.append('width', String(width));
+    form.append('height', String(height));
+    // FormData は Response に通すと、境界つきの Content-Type と本文ができる（Cloudflare の説明書どおり）
+    const fr = new Response(form);
+    const out = await ai.run(FREE_IMAGE_MODEL, { multipart: { body: fr.body, contentType: fr.headers.get('content-type') } });
+    const data = out && typeof out.image === 'string' ? out.image : '';
+    if (!data) return null;
+    const mime = data.startsWith('iVBOR') ? 'image/png' : data.startsWith('UklGR') ? 'image/webp' : 'image/jpeg';
+    return { mime, data };
+  } catch {
+    return null; // 1日の無料分を使い切った・混んでいる など
   }
 }
