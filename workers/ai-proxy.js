@@ -4,6 +4,7 @@
  * アプリ（GitHub Pages）→ この Worker → 無料の Groq API（文字だけの依頼）
  *                                      └→ 有料の Google Gemini API（画像つき・Groqが混雑/失敗したとき）
  * 合言葉つきの呼び出し（Claude の作業場）からは、Gemini で画像もつくれる（mode: 'image'）。
+ * 同じく合言葉つきなら、リールの声を文字起こしして、1語ごとの秒数を返す（mode: 'transcribe'。無料の Groq Whisper）。
  * APIキーは Worker の「シークレット」(GROQ_API_KEY / GEMINI_API_KEY) に置き、ページのソースには書かない。
  * GROQ_API_KEY が無ければ、これまでどおり Gemini だけを使う。
  *
@@ -18,6 +19,11 @@ const GROQ_TIMEOUT_MS = 20000;                 // これ以上かかったら Ge
 const IMAGE_MODEL     = 'gemini-2.5-flash-image';
 // 先に試す無料の画像AI（Cloudflare Workers AI。1日 10,000 Neurons まで無料＝この大きさで1日6枚ほど）
 const FREE_IMAGE_MODEL = '@cf/black-forest-labs/flux-2-klein-9b';
+// 文字起こし（テロップを声に合わせる content/_playbook/telop_sync.py 用）。Groq の無料枠の Whisper
+const STT_MODEL       = 'whisper-large-v3';
+const FREE_STT_MODEL  = '@cf/openai/whisper-large-v3-turbo'; // Groq が使えないときの予備（Workers AI）
+const MAX_AUDIO_CHARS = 8_000_000; // base64（約6MB。16kHz モノラルの flac なら数分ぶん）
+const AUDIO_MIMES     = ['audio/flac', 'audio/wav', 'audio/mpeg', 'audio/mp4', 'audio/ogg', 'audio/webm'];
 const IMAGE_RATIOS    = ['9:16', '16:9', '1:1', '4:5', '3:4', '4:3', '2:3', '3:2'];
 
 // アプリごとの上限。images は「画像を一緒に送ってよい枚数」（0 = 文字だけ）
@@ -97,6 +103,25 @@ export default {
       if (!img) return json({ error: 'no_image', detail: ps.map(x => x.text || '').join('').slice(0, 200) }, 502);
       const inl = img.inlineData || img.inline_data;
       return json({ image: { mime: inl.mimeType || inl.mime_type || 'image/png', data: inl.data }, model, provider: 'gemini' });
+    }
+    // 文字起こしの依頼：{ mode: 'transcribe', audio: { mime, data(base64) }, prompt(台本。表記をそろえるヒント) }
+    if (body && body.mode === 'transcribe') {
+      if (!viaServer) return json({ error: 'transcribe_server_only' }, 403);
+      const a = body.audio;
+      if (!a || !AUDIO_MIMES.includes(a.mime) || typeof a.data !== 'string') return json({ error: 'bad_audio' }, 400);
+      if (a.data.length > MAX_AUDIO_CHARS) return json({ error: 'audio_too_large' }, 400);
+      const hint = typeof body.prompt === 'string' ? body.prompt.slice(0, 400) : '';
+      let bytes;
+      try { bytes = Uint8Array.from(atob(a.data), c => c.charCodeAt(0)); } catch { return json({ error: 'bad_audio' }, 400); }
+      if (env.GROQ_API_KEY) {
+        const r = await groqTranscribe(env.GROQ_API_KEY, bytes, a.mime, hint);
+        if (r) return json({ ...r, model: STT_MODEL, provider: 'groq' });
+      }
+      if (env.AI) {
+        const r = await freeTranscribe(env.AI, a.data, hint);
+        if (r) return json({ ...r, model: FREE_STT_MODEL, provider: 'workers-ai' });
+      }
+      return json({ error: 'upstream_error', detail: 'transcribe_failed' }, 502);
     }
     const app    = body && body.app;
     const prompt = body && body.prompt;
@@ -221,5 +246,50 @@ async function freeImage(ai, prompt, ratio) {
     return { mime, data };
   } catch {
     return null; // 1日の無料分を使い切った・混んでいる など
+  }
+}
+
+// Groq の Whisper で文字起こし。1語ごとの秒数（words）と文ごとの秒数（segments）を返す。だめなら null
+async function groqTranscribe(key, bytes, mime, hint) {
+  try {
+    const form = new FormData();
+    form.append('file', new Blob([bytes], { type: mime }), 'audio.' + (mime.split('/')[1] || 'flac'));
+    form.append('model', STT_MODEL);
+    form.append('language', 'ja');
+    form.append('response_format', 'verbose_json');
+    form.append('timestamp_granularities[]', 'word');
+    form.append('timestamp_granularities[]', 'segment');
+    form.append('temperature', '0');
+    if (hint) form.append('prompt', hint);
+    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST', headers: { 'Authorization': `Bearer ${key}` }, body: form,
+    });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const words = (d.words || []).map(w => ({ word: w.word, start: w.start, end: w.end }));
+    const segments = (d.segments || []).map(s => ({ text: s.text, start: s.start, end: s.end }));
+    return { text: d.text || '', words, segments };
+  } catch {
+    return null;
+  }
+}
+
+// 予備：Workers AI の Whisper（バインディング名 AI があるとき）。だめなら null
+async function freeTranscribe(ai, b64, hint) {
+  try {
+    const req = { audio: b64, language: 'ja' };
+    if (hint) req.initial_prompt = hint;
+    const out = (await ai.run(FREE_STT_MODEL, req)) || {};
+    const segs = out.segments || [];
+    // 1語ごとの秒数は、上の階層（words）か、文ごと（segments[].words）のどちらかに入って返ってくる
+    let words = (out.words || []).map(w => ({ word: w.word, start: w.start, end: w.end }));
+    if (!words.length) for (const s of segs) for (const w of (s.words || [])) words.push({ word: w.word, start: w.start, end: w.end });
+    return {
+      text: out.text || (out.transcription_info && out.transcription_info.text) || '',
+      words,
+      segments: segs.filter(s => typeof s.start === 'number').map(s => ({ text: s.text, start: s.start, end: s.end })),
+    };
+  } catch {
+    return null;
   }
 }

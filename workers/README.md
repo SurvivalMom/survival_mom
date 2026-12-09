@@ -107,3 +107,10 @@ Claude の作業場から `content/_playbook/gen_image.py` で絵をつくると
 3. 「コードを編集」→ 最新の `ai-proxy.js` を全部貼る →「デプロイ」
 
 バインディングが無ければ、これまでどおり Gemini だけで絵をつくります。
+
+## 追加設定：リールの声を文字起こしして、テロップを声に合わせる（追加作業なし）
+
+`content/_playbook/telop_sync.py` は、リールの声を Worker に送り、**Groq の Whisper（無料枠）**で文字起こしして、
+1語ごとの秒数を受け取ります。Groq のキー（GROQ_API_KEY）がすでに入っていれば、**最新の `ai-proxy.js` を貼るだけ**で使えます。
+Groq が混んでいるときは、Workers AI のバインディング `AI` があれば、そちらの Whisper に切り替わります。
+文字起こしも合言葉（SERVER_KEY）つきの呼び出しだけが使え、公開ページからは使えません。
