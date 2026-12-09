@@ -3,6 +3,7 @@
  *
  * アプリ（GitHub Pages）→ この Worker → 無料の Groq API（文字だけの依頼）
  *                                      └→ 有料の Google Gemini API（画像つき・Groqが混雑/失敗したとき）
+ * 合言葉つきの呼び出し（Claude の作業場）からは、Gemini で画像もつくれる（mode: 'image'）。
  * APIキーは Worker の「シークレット」(GROQ_API_KEY / GEMINI_API_KEY) に置き、ページのソースには書かない。
  * GROQ_API_KEY が無ければ、これまでどおり Gemini だけを使う。
  *
@@ -13,6 +14,9 @@ const ALLOWED_ORIGINS = ['https://survivalmom.github.io'];
 const MODEL           = 'gemini-2.5-flash';
 const GROQ_MODEL      = 'openai/gpt-oss-120b'; // Groq の無料枠で使える、日本語も書けるモデル
 const GROQ_TIMEOUT_MS = 20000;                 // これ以上かかったら Gemini に切り替える
+// 画像づくり（リールのサムネなど）。お金がかかるので、合言葉つきの呼び出し（Claude の作業場）からだけ受け付ける
+const IMAGE_MODEL     = 'gemini-2.5-flash-image';
+const IMAGE_RATIOS    = ['9:16', '16:9', '1:1', '4:5', '3:4', '4:3', '2:3', '3:2'];
 
 // アプリごとの上限。images は「画像を一緒に送ってよい枚数」（0 = 文字だけ）
 const APPS = {
@@ -53,6 +57,39 @@ export default {
 
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
+
+    // 画像をつくる依頼：{ mode: 'image', prompt, aspect_ratio }
+    if (body && body.mode === 'image') {
+      if (!viaServer) return json({ error: 'image_server_only' }, 403);
+      if (!env.GEMINI_API_KEY) return json({ error: 'missing_api_key' }, 500);
+      const p = body.prompt;
+      if (typeof p !== 'string' || !p.trim() || p.length > 8000) return json({ error: 'bad_prompt' }, 400);
+      const ratio = IMAGE_RATIOS.includes(body.aspect_ratio) ? body.aspect_ratio : '9:16';
+      const model = typeof env.IMAGE_MODEL === 'string' && env.IMAGE_MODEL ? env.IMAGE_MODEL : IMAGE_MODEL;
+      let r, d;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: p }] }],
+            generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: ratio } },
+          }),
+        });
+        d = await r.json();
+      } catch {
+        return json({ error: 'upstream_unreachable' }, 502);
+      }
+      if (!r.ok) {
+        const detail = d && d.error && typeof d.error.message === 'string' ? d.error.message.slice(0, 200) : undefined;
+        return json({ error: 'upstream_error', status: r.status, detail }, 502);
+      }
+      const ps  = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+      const img = ps.find(x => x.inlineData || x.inline_data);
+      if (!img) return json({ error: 'no_image', detail: ps.map(x => x.text || '').join('').slice(0, 200) }, 502);
+      const inl = img.inlineData || img.inline_data;
+      return json({ image: { mime: inl.mimeType || inl.mime_type || 'image/png', data: inl.data }, model, provider: 'gemini' });
+    }
     const app    = body && body.app;
     const prompt = body && body.prompt;
     const conf   = Object.prototype.hasOwnProperty.call(APPS, app) ? APPS[app] : null;
