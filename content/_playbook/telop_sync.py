@@ -19,7 +19,7 @@ Groq が使えないときは Cloudflare Workers AI の Whisper に切り替わ�
 
 2) 台本の行ファイル（1行＝1テロップ）から、字幕ファイル（.srt）をつくる
    python3 content/_playbook/telop_sync.py 台本.txt 元動画.mp4 --srt 字幕.srt
-   - 台本.txt を "-" にすると、聞き取ったままの文で .srt をつくる
+   - 台本.txt を "-" にすると、聞き取ったままの文を「。」で区切って .srt をつくる
    - CapCut などに読み込むときや、秒の確認に使う
 
 共通:
@@ -248,16 +248,19 @@ def make_srt(a):
         hint = '。'.join(lines)
     d = load_words(a.video, hint, a.words)
     if lines is None:
-        segs = [(s['start'], s['end'], s['text'].strip()) for s in d.get('segments', []) if s['text'].strip()]
-    else:
-        times, hit = align(lines, d.get('words', []))
-        segs = []
-        for k, (ln, (s, e), h) in enumerate(zip(lines, times, hit)):
-            nxt = times[k + 1][0] if k + 1 < len(times) else e + 0.5
-            # 次の行が始まるまで表示を残す（読み切れるように）。ただし1.5秒以上の間は空ける
-            segs.append((s, min(nxt, e + 1.5), ln))
-            if h < 0.5:
-                print(f'  {k + 1}行目「{ln}」は聞き取りと合いません。秒は前後から推定しました', file=sys.stderr)
+        # 聞き取ったままの文を「。」などで区切り、1文＝1字幕にする（Whisper は全体を1つにまとめて返すことがある）
+        lines = [x for x in re.split(r'(?<=[。！？!?])', d.get('text', '')) if x.strip()]
+        lines = [x.strip() for x in lines]
+    if not lines:
+        sys.exit('声が聞き取れませんでした')
+    times, hit = align(lines, d.get('words', []))
+    segs = []
+    for k, (ln, (s, e), h) in enumerate(zip(lines, times, hit)):
+        nxt = times[k + 1][0] if k + 1 < len(times) else e + 0.5
+        # 次の行が始まるまで表示を残す（読み切れるように）。ただし1.5秒以上の間は空ける
+        segs.append((s, min(nxt, e + 1.5), ln))
+        if h < 0.5:
+            print(f'  {k + 1}行目「{ln}」は聞き取りと合いません。秒は前後から推定しました', file=sys.stderr)
     with open(a.srt, 'w', encoding='utf-8') as f:
         for n, (s, e, tx) in enumerate(segs, 1):
             f.write(f'{n}\n{srt_time(s)} --> {srt_time(e)}\n{tx}\n\n')
