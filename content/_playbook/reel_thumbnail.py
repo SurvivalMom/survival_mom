@@ -36,7 +36,7 @@ img = cv2.imread(bg)
 h, w = img.shape[:2]
 # 1) AIが描いた文字を消す（中央の帯を周りから塗り直す）
 mask = np.zeros((h, w), np.uint8)
-x0, x1 = int(w * 0.10), int(w * 0.90)
+x0, x1 = int(w * 0.04), int(w * 0.96)  # Workers AI は文字を横いっぱいに描くことがあるので広めに消す
 mask[int(h * erase[0]):int(h * erase[1]), x0:x1] = 255
 img = cv2.inpaint(img, mask, 25, cv2.INPAINT_TELEA)
 # 塗り直した帯だけをなめらかにし、端はぼかしてなじませる

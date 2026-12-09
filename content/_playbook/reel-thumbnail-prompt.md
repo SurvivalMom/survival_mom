@@ -127,6 +127,12 @@ Restrictions
 Do not add extra objects, decorations, or background elements.
 
 Only the [BOTTOM_LEFT_SUBJECT] is allowed.
+
+If the [BOTTOM_LEFT_SUBJECT] has paper, a notebook, a document or a screen,
+
+any writing on it must be faint, out of focus and illegible:
+
+only the impression of handwriting, never readable characters.
 ```
 
 ## これまでに作ったもの
