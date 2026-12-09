@@ -11,7 +11,7 @@ Canva の画像生成が上限に達したときの代わり。リールのサ�
 - Worker の画像づくりは、合言葉ヘッダー x-sm-key つきの呼び出しだけを受け付ける（公開ページからは使えない）。
   Claude Code のクラウド環境では、ネットワークのシークレットとして登録した合言葉が自動で付く。
   手元のパソコンで動かすときは、環境変数 SM_KEY に合言葉を入れる。
-- 費用は Gemini の有料枠に 1枚あたり約 0.04ドル。
+- まず無料の Cloudflare Workers AI（FLUX.2 klein、1日6枚ほど）で描き、使い切った日は有料の Gemini（1枚約0.04ドル）に切り替わる。
 """
 import argparse, base64, json, os, subprocess, sys, time, urllib.error, urllib.request
 
@@ -34,6 +34,7 @@ def generate(prompt, ratio):
             except Exception:
                 data = {'error': f'HTTP {e.code}'}
         if data.get('image'):
+            print(f"つくったAI: {data.get('provider')}（{data.get('model')}）", file=sys.stderr)
             return base64.b64decode(data['image']['data'])
         if data.get('error') in ('upstream_error', 'no_image') and data.get('status', 500) in (429, 500, 503) and wait:
             print(f'うまくいかなかったので {wait} 秒後にやり直します（{n + 1}回目）: {data}', file=sys.stderr)
