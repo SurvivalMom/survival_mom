@@ -8,3 +8,6 @@
   GitHub で最新版を見るときは、ブランチを main にして確認する。
 - リール動画を仕上げたら、渡す前に `content/_playbook/reel-hook-check.md` の手順で冒頭チェック
   （冒頭6秒チェッカーと同じ分析）をかけ、伸びた例と比べて足りない要素のうち撮り直さずに直せるものを直してから渡す。
+- 両アカウントとも、同じリールを Instagram・TikTok・YouTube ショートの3か所に出している。
+  週次の下書きを作るときは `content/_playbook/cross-platform-shorts.md` を読み、「下書き」シートの
+  L列（TikTok キャプション：検索される言葉＋毎回二択）と M列（YouTube ショートのタイトル）も書く。動画は作り分けない。
