@@ -7,6 +7,10 @@ care_design_lab の投稿ごとに、リールのサムネ（9:16）を下のプ
    - Input Title：その回のタイトル＋一番言いたい一文（例：「とりあえず私がやる。守っていたのは、自分の安心だったのかも。」）
    - Hook phrase：タイトルの中で一番鋭く、引っかかる言葉（1つ）
    - BOTTOM_LEFT_SUBJECT：管理・リーダーの苦労・疲弊・ルールを象徴する、少し緊張感のある物を1つ（英語で）
+   - **Canva が上限に達したとき（または Claude に任せるとき）**：下のプロンプトを手で貼らず、
+     `python3 content/_playbook/gen_image.py --thumb care 背景.png --title "タイトル" --hook "フック" --subject "左下の物（英語）"`
+     で、このプロンプトに埋めて絵をつくる（無料の Workers AI →使い切った日は Gemini）。
+     Workers AI の絵は日本語の文字が崩れるので、Canva と違って **必ず手順3の `--dark` で文字を入れ直す**
 2. 生成した画像を原寸（1080×1920）で書き出し、文字を原寸で確認する（誤字・欠け・読めない字幕がないか）
 3. 文字に問題があれば、`content/_playbook/reel_thumbnail.py` の `--dark` で入れ直す
    - `python3 reel_thumbnail.py 画像.png 出力.png "フック" "字幕" --dark`
