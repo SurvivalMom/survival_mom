@@ -8,14 +8,35 @@ Canva の画像生成が上限に達したときの代わり。リールのサ�
   python3 content/_playbook/gen_image.py プロンプト.txt 出力.png [--ratio 9:16] [--size 1080x1920]
   （プロンプトはファイルで渡す。"-" なら標準入力から読む）
 
+リールのサムネは、決まったプロンプト（reel-thumbnail-prompt.md）に3つを埋めるだけでつくる:
+  python3 content/_playbook/gen_image.py --thumb diary 出力.png --title "タイトル" --hook "フック" --subject "左下の物（英語）"
+  （--thumb care で care_design_lab 用。埋めたプロンプトは 出力.png.prompt.txt に残る）
+
 - Worker の画像づくりは、合言葉ヘッダー x-sm-key つきの呼び出しだけを受け付ける（公開ページからは使えない）。
   Claude Code のクラウド環境では、ネットワークのシークレットとして登録した合言葉が自動で付く。
   手元のパソコンで動かすときは、環境変数 SM_KEY に合言葉を入れる。
 - まず無料の Cloudflare Workers AI（FLUX.2 klein、1日6枚ほど）で描き、使い切った日は有料の Gemini（1枚約0.04ドル）に切り替わる。
 """
-import argparse, base64, json, os, subprocess, sys, time, urllib.error, urllib.request
+import argparse, base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 AI_URL = 'https://survivalmom-ai.sr-g-solti.workers.dev/'
+HERE = os.path.dirname(os.path.abspath(__file__))
+THUMB_MD = {
+    'diary': os.path.join(HERE, 'reel-thumbnail-prompt.md'),
+    'care': os.path.join(HERE, '..', 'caredesign', '_playbook', 'reel-thumbnail-prompt.md'),
+}
+
+
+def thumb_prompt(kind, title, hook, subject):
+    """reel-thumbnail-prompt.md の「プロンプト（毎回これを使う）」に、タイトル・フック・左下の物を埋める"""
+    md = open(THUMB_MD[kind], encoding='utf-8').read()
+    body = md.split('## プロンプト（毎回これを使う）', 1)[1].split('```', 2)[1].strip('\n')
+    body, n1 = re.subn(r'(Input Title \(Japanese\)\s*\n+)「\s*」', lambda m: m.group(1) + f'「{title}」', body)
+    body, n2 = re.subn(r'Hook phrase: 「\s*」', f'Hook phrase: 「{hook}」', body)
+    body, n3 = re.subn(r'(Assign this subject to:\s*\n+)\[BOTTOM_LEFT_SUBJECT\]', lambda m: m.group(1) + subject, body)
+    if not (n1 and n2 and n3):
+        sys.exit('reel-thumbnail-prompt.md のプロンプトの形が変わっていて、埋められませんでした')
+    return body.replace('[BOTTOM_LEFT_SUBJECT]', subject)
 
 
 def generate(prompt, ratio):
@@ -45,12 +66,24 @@ def generate(prompt, ratio):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('prompt_file')
+    ap.add_argument('prompt_file', nargs='?', help='プロンプトのファイル（--thumb のときは不要）')
     ap.add_argument('out')
+    ap.add_argument('--thumb', choices=['diary', 'care'], help='決まったサムネ用プロンプトを使う')
+    ap.add_argument('--title')
+    ap.add_argument('--hook')
+    ap.add_argument('--subject')
     ap.add_argument('--ratio', default='9:16')
     ap.add_argument('--size', default='1080x1920', help='書き出す大きさ（空にするとAIの原寸のまま）')
     a = ap.parse_args()
-    prompt = sys.stdin.read() if a.prompt_file == '-' else open(a.prompt_file, encoding='utf-8').read()
+    if a.thumb:
+        if not (a.title and a.hook and a.subject):
+            ap.error('--thumb には --title・--hook・--subject の3つが要ります')
+        prompt = thumb_prompt(a.thumb, a.title, a.hook, a.subject)
+        open(a.out + '.prompt.txt', 'w', encoding='utf-8').write(prompt)
+    elif a.prompt_file:
+        prompt = sys.stdin.read() if a.prompt_file == '-' else open(a.prompt_file, encoding='utf-8').read()
+    else:
+        ap.error('プロンプトのファイルか --thumb を指定してください')
     raw = generate(prompt, a.ratio)
     tmp = a.out + '.raw'
     with open(tmp, 'wb') as f:
