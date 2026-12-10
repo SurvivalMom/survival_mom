@@ -11,3 +11,7 @@
 - 両アカウントとも、同じリールを Instagram・TikTok・YouTube ショートの3か所に出している。
   週次の下書きを作るときは `content/_playbook/cross-platform-shorts.md` を読み、「下書き」シートの
   L列（TikTok キャプション：検索される言葉＋毎回二択）と M列（YouTube ショートのタイトル）も書く。動画は作り分けない。
+- 動画づくりのプラグイン Lemo-Opuscar（lemo-opuscar@lemolab）は入れてあるが、**ユーザーに聞かずに使わない**。
+  動画は基本 NoLang で作る。Lemo-Opuscar の方が向いていると思ったとき（ブランドの世界観を見せる短い作品など、
+  1本30〜60分・AI の使用量が多くてもよい「ここぞ」の1本）は、理由と NoLang との違いを添えて「Lemo-Opuscar で作りませんか？」と
+  先に提案し、ユーザーが「使って」と言ってから使う。
