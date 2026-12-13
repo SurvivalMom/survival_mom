@@ -36,3 +36,13 @@
 ## 来週、最初にやること
 新しいチャットで「`workers/LICENSE_DELIVERY_PLAN.md` の手順1から始めたい」と伝え、
 手順1の Worker のコードを貼る。
+
+## 2026-12-13 セキュリティ点検と修正（済み）
+
+- 点検で見つかった点を直した `workers/cocolog-license.js` を Cloudflare に反映済み（前の版は `cocolog-license.backup.js`、合言葉は伏せ字）
+  - 育成ログ 法人ライセンス（¥168,000）の価格IDの写し間違いを修正（売れた形跡なし＝影響を受けたお客さんはいない）
+  - 月額プランは Stripe で解約されたら14日後に止まる（Stripe の Webhook に `customer.subscription.deleted` を追加済み。過去に月額プランの販売なし）
+  - 通知の送り直しで同じコード／メール失敗時は Stripe が送り直す／発行できない支払いはオーナーに知らせる
+- Cloudflare の設定：`OWNER_EMAIL`（控えの宛先）を追加。`STRIPE_SECRET_KEY` は「Checkout Sessions 読み取り」だけの制限付きキー（rk_live）に替え、Secret にした
+- 古い sk_live キーは会話に写ったため、Stripe でロール済み（今すぐ失効）
+- 管理用の手動発行（action: register）は `ADMIN_SECRET` 未設定のため止まっている。必要になったら32文字以上のランダムな値を Secret で設定する
