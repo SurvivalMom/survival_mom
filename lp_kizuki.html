@@ -202,6 +202,12 @@
       .features-grid { grid-template-columns: 1fr; }
       .safety-inner  { grid-template-columns: 1fr; gap: 28px; }
     }
+  
+    /* ── 2026-12 見た目の手直し（unslop by @heydamir の基準）──
+       見出しのグラデーション文字・丸い札・ボタンの浮き上がりをやめ、落ち着いた見た目にそろえる */
+    .hero h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: currentColor; color: #b9e4c4; }
+    .hero-badge { background: none; border: 0; padding: 0; border-radius: 0; color: rgba(255,255,255,0.72); letter-spacing: 0.04em; }
+    .hero-cta:hover { transform: none; opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -213,13 +219,13 @@
 
 <section class="hero">
   <div class="container">
-    <div class="hero-badge">🌿 気づきメモ — ヒヤリハット共有システム</div>
+    <div class="hero-badge">気づきメモ — ヒヤリハット共有システム</div>
     <h1>書かなかった「ヒヤッ」が<br><em>事故になる前に、</em><br>気づきを集める仕組みを。</h1>
     <p class="hero-sub">
       「面倒だから」「評価が怖いから」——その一言で隠れてしまう小さな気づきが、施設の安全を守る最大の武器です。
     </p>
     <a href="https://buy.stripe.com/dRm28t4AS8CCbeO1lJ73G0c" class="hero-cta">
-      🌿 気づきメモを購入する
+      気づきメモを購入する
     </a>
     <div class="hero-price">¥2,980 施設ライセンス・買い切り</div>
   </div>
@@ -257,32 +263,26 @@
     <h2 class="section-title">30秒で書けて、<br>全員に届く。</h2>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon">🔒</div>
         <div class="feature-title">匿名投稿で心理的安全性を担保</div>
         <div class="feature-body">匿名スイッチがデフォルトON。「評価が怖い」「名前を出したくない」という不安をゼロにします。バナーで「このメモは評価に使いません」と毎回明示。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">⚡</div>
         <div class="feature-title">タップ選択＋音声入力で30秒</div>
         <div class="feature-body">種別・場所はタップ選択。内容は音声入力に対応。文章を書く必要はありません。「あのとき感じた違和感」を、感じたその場で記録できます。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📋</div>
         <div class="feature-title">全職員でリアルタイム共有</div>
         <div class="feature-body">施設アクセスコードを共有するだけで、全員が同じ掲示板を見られます。「日付ビュー」「対象者ビュー」で情報を整理。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📊</div>
         <div class="feature-title">場所・種別の統計で傾向把握</div>
         <div class="feature-body">トイレが多い、夜間帯に集中している——数字で見えてくる傾向が、環境改善のヒントになります。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">✅</div>
         <div class="feature-title">管理者が後追い対応を記録</div>
         <div class="feature-body">「確認中」「対応済み」のステータス管理と後追いコメント機能。職員が「ちゃんと見てもらえた」と感じる安心感が、次の投稿につながります。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📄</div>
         <div class="feature-title">カルテ転記用テキストを出力</div>
         <div class="feature-body">選択した記録をコードブロック形式でコピー。カルテや記録システムにそのまま貼り付けられます。</div>
       </div>
@@ -300,19 +300,15 @@
       </div>
       <div class="safety-points">
         <div class="safety-point">
-          <div class="safety-point-icon">🔒</div>
           <div>匿名スイッチをデフォルトONにして、名前を出すことを「特別な選択」にした</div>
         </div>
         <div class="safety-point">
-          <div class="safety-point-icon">🌿</div>
           <div>アプリの色を緑にして、「安心・自然」の印象を作った</div>
         </div>
         <div class="safety-point">
-          <div class="safety-point-icon">💬</div>
           <div>「送る」ではなく「共有する」という言葉を使った</div>
         </div>
         <div class="safety-point">
-          <div class="safety-point-icon">✅</div>
           <div>管理者の「後追い記録」で「見てもらえた」感を作った</div>
         </div>
       </div>
@@ -328,7 +324,7 @@
       <div class="cta-price">¥2,980</div>
       <div class="cta-price-note">買い切り・施設内全職員で利用可能</div>
       <a href="https://buy.stripe.com/dRm28t4AS8CCbeO1lJ73G0c" class="btn-buy">
-        🌿 気づきメモを購入する
+        気づきメモを購入する
       </a>
       <a href="https://buy.stripe.com/00wfZjd7ocSS96G7K773G0f" class="btn-suite-link">
         ✦ じこログ・クレームログとのセット（¥7,800）を見る
