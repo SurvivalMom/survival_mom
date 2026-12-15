@@ -10,6 +10,7 @@
 ## 1. ライフ・クエスト・ボード
 
 NoLang: https://no-lang.com/video/6efdff34-c52f-434d-99e2-56eddda1aa0c
+YouTube: https://youtu.be/5hehII3eFu8（2026-12-18 21:00 公開予約・トップと体験版に埋め込み済み）
 
 **タイトル**
 朝の支度、言わなくても動く｜歯みがき・着替えをゲームにするアプリ【ライフ・クエスト・ボード】
