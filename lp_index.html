@@ -163,6 +163,12 @@
       .how-steps::before{display:none;}
       .nav-links{display:none;}
     }
+  
+    /* ── 2026-12 見た目の手直し（unslop by @heydamir の基準）──
+       見出しのグラデーション文字・丸い札・ボタンの浮き上がりをやめ、落ち着いた見た目にそろえる */
+    .hero h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: currentColor; color: #e8a84a; }
+    .hero-badge { background: none; border: 0; padding: 0; border-radius: 0; color: rgba(255,255,255,0.72); letter-spacing: 0.04em; }
+    .hero-cta:hover { transform: none; opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -207,21 +213,18 @@
     </div>
     <div class="voice-list">
       <div class="voice-item">
-        <div class="voice-icon">😔</div>
         <div class="voice-text">
           <strong>「ヒヤリハット、また誰も出してない。」</strong><br>
           書かせようとすると嫌がられる。でも出なければ、次の事故を防げない。評価を気にして隠してしまう職員を責めることもできない。
         </div>
       </div>
       <div class="voice-item">
-        <div class="voice-icon">📝</div>
         <div class="voice-text">
           <strong>「事故報告書、今夜中に仕上げなきゃ。」</strong><br>
           事故が起きた日の夜が一番つらい。利用者さんのケアもしながら、原因分析を書かないといけない。「何を書けばいいか」がそもそもわからない。
         </div>
       </div>
       <div class="voice-item">
-        <div class="voice-icon">📞</div>
         <div class="voice-text">
           <strong>「あのクレーム、誰がどう対応したんだっけ。」</strong><br>
           記録が残っていない。担当者が変わるたびに経緯を説明させてしまう。同じ家族から何度も苦情が来て、また謝る。
@@ -246,7 +249,6 @@
       <!-- 気づきメモ -->
       <div class="answer-card green">
         <div class="answer-head">
-          <div class="answer-icon">🌿</div>
           <div class="answer-problem">問題01 ヒヤリハットが集まらない</div>
           <div class="answer-name">気づきメモ</div>
           <div class="answer-tag">30秒で書けるヒヤリハット共有</div>
@@ -271,7 +273,6 @@
       <!-- じこログ -->
       <div class="answer-card blue">
         <div class="answer-head">
-          <div class="answer-icon">📋</div>
           <div class="answer-problem">問題02 事故報告書に何時間もかかる</div>
           <div class="answer-name">じこログ</div>
           <div class="answer-tag">国の標準様式に対応した事故報告書</div>
@@ -296,7 +297,6 @@
       <!-- クレームログ -->
       <div class="answer-card plum">
         <div class="answer-head">
-          <div class="answer-icon">📞</div>
           <div class="answer-problem">問題03 クレーム対応の記録が残らない</div>
           <div class="answer-name">クレームログ</div>
           <div class="answer-tag">苦情対応を施設全体で管理</div>
@@ -334,24 +334,21 @@
         </p>
         <div class="suite-merit-list">
           <div class="suite-merit">
-            <div class="suite-merit-icon">🔗</div>
             <div>3アプリのデータが自動連携。ヒヤリハットと事故報告がつながる</div>
           </div>
           <div class="suite-merit">
-            <div class="suite-merit-icon">🔑</div>
             <div>1つのアクセスコードで3アプリ使用可。職員への共有がシンプル</div>
           </div>
           <div class="suite-merit">
-            <div class="suite-merit-icon">💰</div>
             <div>単体3本より¥1,140お得。月額なし・買い切り</div>
           </div>
         </div>
       </div>
       <div class="suite-box">
         <div class="suite-apps">
-          <div class="suite-app-row"><span>🌿</span> 気づきメモ — ヒヤリハット共有</div>
-          <div class="suite-app-row"><span>📋</span> じこログ — 事故報告書作成</div>
-          <div class="suite-app-row"><span>📞</span> クレームログ — 苦情対応記録</div>
+          <div class="suite-app-row"><span></span> 気づきメモ — ヒヤリハット共有</div>
+          <div class="suite-app-row"><span></span> じこログ — 事故報告書作成</div>
+          <div class="suite-app-row"><span></span> クレームログ — 苦情対応記録</div>
         </div>
         <div class="suite-price-label">安全管理スイート</div>
         <div class="suite-price">¥7,800</div>

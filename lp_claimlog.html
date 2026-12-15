@@ -102,6 +102,22 @@
       .features-grid { grid-template-columns: 1fr; }
       .ai-outputs { grid-template-columns: 1fr; }
     }
+  
+    /* ── 2026-12 見た目の手直し（unslop by @heydamir の基準）──
+       見出しのグラデーション文字・丸い札・ボタンの浮き上がりをやめ、落ち着いた見た目にそろえる */
+    .hero h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: currentColor; color: #e6bb86; }
+    .hero-badge { background: none; border: 0; padding: 0; border-radius: 0; color: rgba(255,255,255,0.72); letter-spacing: 0.04em; }
+    .hero-cta:hover { transform: none; opacity: 0.92; }
+
+    /* クレームログ：AIらしく見える紫をやめ、落ち着いた深いぶどう茶色に（相談の場の静けさ） */
+    :root {
+      --plum: #4b3a45; --plum2: #6b5260; --plum3: #8f7484; --plum-lt: #f1ebee; --plum-xl: #f8f5f6;
+      --ice: #f7f4f5; --ink: #221a1f; --ink2: #43383f; --ink3: #7a6c74;
+      --border: rgba(75,58,69,0.12); --shadow: 0 4px 24px rgba(34,26,31,0.08); --shadow-lg: 0 12px 48px rgba(34,26,31,0.10);
+    }
+    .hero { background: linear-gradient(160deg, #2a2026 0%, #3a2d35 100%); }
+    .hero::before { display: none; }
+    .ai-card-icon { background: var(--plum); }
   </style>
 </head>
 <body>
@@ -113,13 +129,13 @@
 
 <section class="hero">
   <div class="container">
-    <div class="hero-badge">📞 クレームログ — 苦情・相談対応記録</div>
+    <div class="hero-badge">クレームログ — 苦情・相談対応記録</div>
     <h1>クレームは、<br><em>対応の記録</em>が<br>すべてを決める。</h1>
     <p class="hero-sub">
       誰がいつ何を伝えたか。その記録が残っていないだけで、同じトラブルが何度も繰り返される。施設全体で苦情対応を共有する仕組みを。
     </p>
     <a href="https://buy.stripe.com/7sY14pebsdWWdmWd4r73G0e" class="hero-cta">
-      📞 クレームログを購入する
+      クレームログを購入する
     </a>
     <div class="hero-price">¥2,980 施設ライセンス・買い切り</div>
   </div>
@@ -154,22 +170,18 @@
     <h2 class="section-title">受付から解決まで、<br>全員で追える。</h2>
     <div class="features-grid">
       <div class="feature-card">
-        <div class="feature-icon">📝</div>
         <div class="feature-title">苦情内容を構造化して記録</div>
         <div class="feature-body">種別・分類・申出人・対象利用者・担当者をテンプレートで記録。「何を言われたか」だけでなく「何を求めているか」まで整理できます。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">🔄</div>
         <div class="feature-title">ステータス管理・エスカレーション対応</div>
         <div class="feature-body">未対応→対応中→回答待ち→解決済みの4段階で管理。施設全体でリアルタイムに進捗を確認できます。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">💬</div>
         <div class="feature-title">対応経緯をスレッドで記録</div>
         <div class="feature-body">誰がいつどう対応したかをスレッド形式で追記。担当者が変わっても経緯が一目でわかります。</div>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📊</div>
         <div class="feature-title">分類別統計で傾向を把握</div>
         <div class="feature-body">ケア内容・職員対応・施設環境など分類別の件数グラフ。「何について苦情が多いか」が数字でわかります。</div>
       </div>
@@ -253,7 +265,7 @@
       <div class="cta-price">¥2,980</div>
       <div class="cta-price-note">買い切り・施設内全職員で利用可能</div>
       <a href="https://buy.stripe.com/7sY14pebsdWWdmWd4r73G0e" class="btn-buy">
-        📞 クレームログを購入する
+        クレームログを購入する
       </a>
       <a href="https://buy.stripe.com/00wfZjd7ocSS96G7K773G0f" class="btn-suite-link">
         ✦ 気づきメモ・じこログとのセット（¥7,800）を見る

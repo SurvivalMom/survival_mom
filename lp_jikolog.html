@@ -127,6 +127,12 @@
       .ai-inner { grid-template-columns: 1fr; gap: 28px; }
       .integration-card { flex-direction: column; }
     }
+  
+    /* ── 2026-12 見た目の手直し（unslop by @heydamir の基準）──
+       見出しのグラデーション文字・丸い札・ボタンの浮き上がりをやめ、落ち着いた見た目にそろえる */
+    .hero h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: currentColor; color: #e8a84a; }
+    .hero-badge { background: none; border: 0; padding: 0; border-radius: 0; color: rgba(255,255,255,0.72); letter-spacing: 0.04em; }
+    .hero-cta:hover { transform: none; opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -138,13 +144,13 @@
 
 <section class="hero">
   <div class="container">
-    <div class="hero-badge">📋 じこログ — 介護事故報告書 作成支援</div>
+    <div class="hero-badge">じこログ — 介護事故報告書 作成支援</div>
     <h1>事故報告書を、<br><em>今日中に</em><br>終わらせる。</h1>
     <p class="hero-sub">
       国の標準様式に対応した4ステップ入力と、AIによる原因分析の下書き生成。「何を書けばいいかわからない」をなくします。
     </p>
     <a href="https://buy.stripe.com/5kQ8wR0kCdWWdmW8Ob73G0d" class="hero-cta">
-      📋 じこログを購入する
+      じこログを購入する
     </a>
     <div class="hero-price">¥2,980 施設ライセンス・買い切り</div>
   </div>
@@ -257,7 +263,6 @@
     <h2 class="section-title">「この事故の前に、<br>兆候があった。」</h2>
     <p class="section-desc" style="margin-bottom:28px;">事故が起きたとき、振り返れば前兆があることが多い。じこログはSTEP2で発生場所・事故種別を入力した瞬間、気づきメモの類似ヒヤリハットを自動で表示します。</p>
     <div class="integration-card">
-      <div class="integration-icon">🌿</div>
       <div>
         <div class="integration-title">類似ヒヤリハットの自動表示</div>
         <div class="integration-body">「転倒」「居室」と入力すると、気づきメモから同じ場所・同じ種別の記録を自動検索。「この事故の30日前に3件の類似ヒヤリハットがあった」という事実が、原因分析に深みをもたらします。<br><br>スイート購入なら、データが自動連携されます。</div>
@@ -274,7 +279,7 @@
       <div class="cta-price">¥2,980</div>
       <div class="cta-price-note">買い切り・施設内全職員で利用可能</div>
       <a href="https://buy.stripe.com/5kQ8wR0kCdWWdmW8Ob73G0d" class="btn-buy">
-        📋 じこログを購入する
+        じこログを購入する
       </a>
       <a href="https://buy.stripe.com/00wfZjd7ocSS96G7K773G0f" class="btn-suite-link">
         ✦ 気づきメモ・クレームログとのセット（¥7,800）を見る
