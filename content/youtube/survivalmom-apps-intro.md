@@ -161,7 +161,7 @@ https://survivalmom.github.io/survival_mom/dialog_taiken.html
 ▼ アプリ一覧・ほかの4つとのセット
 https://survivalmom.github.io/survival_mom/
 
-効果音：（完成後に追記）
+効果音：Otologic (https://otologic.jp) · CC BY 4.0
 
 #声かけ #不登校 #発達グレー #子育てアプリ #叱らない子育て
 ```
