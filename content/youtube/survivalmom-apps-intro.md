@@ -43,6 +43,7 @@ https://survivalmom.github.io/survival_mom/
 ## 2. スモールステップカード
 
 NoLang: https://no-lang.com/video/1a4668e0-41c5-4e84-a430-7703db2f30f8
+YouTube: https://youtu.be/_yZpan7x_3g（2026-12-17 21:00 公開予約・トップと体験版に埋め込み済み）
 
 **タイトル**
 「宿題しなさい」で動けない子に｜やることを6つに分けるアプリ【スモールステップカード】
