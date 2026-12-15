@@ -140,6 +140,7 @@ https://survivalmom.github.io/survival_mom/
 ## 5. 対話プロンプト100
 
 NoLang: https://no-lang.com/video/ae7a73cb-cd7f-4e55-8e20-511a37ccac08（100枚・9場面版。旧版 ccd9d12c… は使わない）
+YouTube: https://youtu.be/_efVBwPXXQQ（2026-12-16 21:00 公開予約・トップと体験版に埋め込み済み）
 
 **タイトル**
 「叱る」を「問う」に変える声かけ｜朝・宿題・行きしぶり・ゲームの場面別【対話プロンプト100】

@@ -908,6 +908,14 @@
       /* flow */
       .flow-steps { grid-template-columns: 1fr 1fr; }
     }
+    /* ── アプリ紹介動画（2026-12） ── */
+    .app-video { margin: 12px 0 14px; }
+    .app-video summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--rose, #b85070); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+    .app-video summary::-webkit-details-marker { display: none; }
+    .app-video summary::before { content: ''; width: 0; height: 0; border-left: 7px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform .2s; }
+    .app-video[open] summary::before { transform: rotate(90deg); }
+    .app-video-frame { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; margin-top: 10px; }
+    .app-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   </style>
 </head>
 <body>
@@ -1316,6 +1324,9 @@
           <span class="app-tag">不登校サポート</span>
           <span class="app-tag">声かけ改善</span>
         </div>
+        <details class="app-video" data-yt="_efVBwPXXQQ" data-release="2026-12-16T21:00:00+09:00" data-title="2分でわかる『対話プロンプト100』">
+          <summary>使い方を動画で見る（2分）</summary>
+        </details>
         <a class="app-buy-btn" href="https://buy.stripe.com/4gM8wRc3k9GGfv46G373G04" target="_blank">単体購入 →</a>
         <p class="after-purchase-note">※Stripe決済後、専用ページに自動遷移。パスワードをその場で確認できます。</p>
       </div>
@@ -1434,6 +1445,24 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
     if(t){ e.preventDefault(); t.scrollIntoView({ behavior:'smooth', block:'start' }); }
   });
 });
+</script>
+<script>
+/* アプリ紹介動画：公開日時（日本時間）まで隠す。開いたときだけ YouTube を読み込む */
+(function(){
+  document.querySelectorAll('.app-video[data-yt]').forEach(function(d){
+    if (d.dataset.release && Date.now() < Date.parse(d.dataset.release)) { d.style.display = 'none'; return; }
+    d.addEventListener('toggle', function(){
+      if (!d.open || d.querySelector('iframe')) return;
+      var box = document.createElement('div'); box.className = 'app-video-frame';
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + d.dataset.yt + '?rel=0&autoplay=1';
+      f.title = d.dataset.title || '使い方の動画';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+      box.appendChild(f); d.appendChild(box);
+    });
+  });
+})();
 </script>
 </body>
 </html>
