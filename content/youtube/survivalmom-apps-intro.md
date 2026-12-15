@@ -108,6 +108,7 @@ https://survivalmom.github.io/survival_mom/
 ## 4. 感覚プロファイル観察ノート
 
 NoLang: https://no-lang.com/video/9f1168a6-33ed-4f34-9ac1-5923da0afc54
+YouTube: https://youtu.be/MQ8R88cr-4Q（2026-12-19 21:00 公開予約・トップと体験版に埋め込み済み）
 
 **タイトル**
 服のタグを嫌がる・まぶしいと泣く｜子どもの感覚を記録するアプリ【感覚プロファイル観察ノート】
