@@ -15,7 +15,12 @@ usage: python3 lt_reel.py spec.json src.mp4 out.mp4
 
 spec の主なキー：label, card{pre, main, mutter, y, scale（文字の倍率。既定1.0）}, s2, s3, s4, cta, choice{q, a, b}（なければ最後のループもシェアの一言のまま）,
   t2, t3, t4, end, loop, gain_db, blur, card_dim（タイトルカードの暗さ 0〜1、既定0.35）,
-  sub_y（字幕の基本位置）, s2_y/s3_y/s4_y（場面ごとの字幕位置）,
+  sub_y（字幕の基本位置。既定576＝上から45%）, s2_y/s3_y/s4_y（場面ごとの字幕位置）,
+  card.y を書かなければ、タイトルカードは画面のまん中（上から約50%）にそろえる。
+
+テロップの置き場所（reel-telop-handoff.md §9。TikTok・リール・ショートの画面で隠れない範囲）：
+  文字は横 14〜88%（右端のいいね・コメントのボタンを避ける）、縦 14〜85% の中に収める。
+  この幅を超える行は、止めずに文字を小さくして収める（小さくしたことを画面に出す）。
   fx（テロップ演出。reel-telop-handoff.md §8。1本に2種類まで、うち1つは0〜3秒。
   カラオケのように同じ演出を声に合わせて何行にも使うのは1種類と数える）
 
@@ -50,6 +55,10 @@ W, H = [int(v) for v in subprocess.run(
     ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
      '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(',')]
 K = W / 720  # 720x1280 基準のサイズを実寸に合わせる倍率
+# セーフゾーン（§9）。右端13%はいいね・コメントのボタン、上12%はタブ、下15%はキャプションで隠れる
+SAFE_L, SAFE_R, SAFE_T, SAFE_B = 0.14, 0.88, 0.14, 0.85
+CX = (SAFE_L + SAFE_R) / 2 * W   # 文字の中心線（横）
+MAXW = (SAFE_R - SAFE_L) * W     # 1行の最大幅
 
 
 def jp(size, path=BLACK):
@@ -93,19 +102,30 @@ def emoji_img(ch, size):
     return im.resize((s, int(im.height * s / im.width)), Image.LANCZOS)
 
 
+SHRUNK = set()
+
+
 def line(im, runs, y, size, stroke, fx=None):
     fx = fx or {}
     p = lambda k: fx.get(k)
     font_path = BLACK
     if p('weight') is not None:
         font_path = WEIGHTS[min(5, int(max(0.0, p('weight')) * 6))]
-    f = jp(size, font_path)
     d = ImageDraw.Draw(im)
     widths = [d.textlength(t, font=jp(size)) for t, _ in runs]
     total = sum(widths)
-    if total > W - 30 * K:
-        raise SystemExit(f'行が画面幅を超えています: {"".join(t for t, _ in runs)}')
-    x0 = (W - total) / 2
+    if total > MAXW:
+        # セーフゾーンからはみ出す行は、文字を小さくして収める
+        r = MAXW / total * 0.98
+        txt = "".join(t for t, _ in runs)
+        if txt not in SHRUNK:
+            SHRUNK.add(txt)
+            print(f'  ※セーフゾーンに収めるため文字を小さくしました（{size}→{int(size * r)}px）: {txt}', file=sys.stderr)
+        size, stroke = int(size * r), max(3, stroke * r)
+        widths = [d.textlength(t, font=jp(size)) for t, _ in runs]
+        total = sum(widths)
+    f = jp(size, font_path)
+    x0 = CX - total / 2
     h = int(size * K * 1.25)
     # 強調語（黄色）の範囲。なければ行全体
     hx, x = [], x0
@@ -155,13 +175,18 @@ def line(im, runs, y, size, stroke, fx=None):
 
 
 def label(im, fx=None):
-    f = jp(26)
     t = spec['label']
-    tw = ImageDraw.Draw(im).textlength(t, font=f)
-    x0, y0 = 40 * K, 110 * H / 1280
+    size = 26
+    tw = ImageDraw.Draw(im).textlength(t, font=jp(size))
+    if tw + 24 * K > MAXW:
+        size = int(size * (MAXW - 24 * K) / tw)
+        tw = ImageDraw.Draw(im).textlength(t, font=jp(size))
+    f = jp(size)
+    # 上12%は TikTok のタブ（フォロー中／おすすめ）に隠れるので、セーフゾーンの左上に置く
+    x0, y0 = SAFE_L * W, SAFE_T * H
     lw, lh = int(tw + 24 * K), int(44 * K)
     tag = Image.new('RGBA', (lw, lh), YELLOW)
-    ImageDraw.Draw(tag).text((12 * K, 4 * K), t, font=f, fill=INK)
+    ImageDraw.Draw(tag).text((12 * K, (44 * K - size * K * 1.25) / 2 + 1 * K), t, font=f, fill=INK)
     sp = (fx or {}).get(('sticker', 0))
     if sp is not None:
         if sp <= 0:
@@ -184,16 +209,27 @@ def card(path, tl=None):
     dim = int(255 * spec.get('card_dim', 0.35))
     im = Image.new('RGBA', (W, H), (0, 0, 0, dim))
     c = spec['card']
-    y = c.get('y', 330) * H / 1280
+    if 'y' in c:
+        y = c['y'] * H / 1280
+    else:
+        # 冒頭のテロップは画面のまん中（上から約50%）に中心をそろえる（§9）
+        y = 0.505 * H - (card_body(Image.new('RGBA', (W, H)), 0, {}) - 0) / 2
+    card_body(im, y, st)
+    im.save(path)
+
+
+def card_body(im, y, st):
+    c = spec['card']
     sc = c.get('scale', 1.0)  # 冒頭チェックで「最初の字幕を大きく」と出たときに使う
-    y = line(im, [(c['pre'], 'w')], y, int(40 * sc), 6) + 10 * K
+    if c.get('pre'):
+        y = line(im, [(c['pre'], 'w')], y, int(40 * sc), 6) + 10 * K
     for i, row in enumerate(c['main']):
         big = any(col == 'Y' for _, col in row)
         runs = [(t, col.lower()) for t, col in row]
         y = line(im, runs, y, int((112 if big else 80) * sc), 11 if big else 9, rowfx(st, i))
     if c.get('mutter'):
-        line(im, [(c['mutter'], 'w')], y + 14 * K, 32, 5, rowfx(st, len(c['main'])))
-    im.save(path)
+        y = line(im, [(c['mutter'], 'w')], y + 14 * K, 32, 5, rowfx(st, len(c['main'])))
+    return y
 
 
 def sub(path, rows, cta=None, choice=None, y_base=None, span=None, tl=None):
@@ -201,7 +237,7 @@ def sub(path, rows, cta=None, choice=None, y_base=None, span=None, tl=None):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     label(im, st)
-    y = (y_base if y_base is not None else spec.get('sub_y', 700)) * H / 1280
+    y = (y_base if y_base is not None else spec.get('sub_y', 576)) * H / 1280
     for i, row in enumerate(rows):
         y = line(im, [tuple(r) for r in row], y, 46, 7, rowfx(st, i))
     if cta:
@@ -211,16 +247,19 @@ def sub(path, rows, cta=None, choice=None, y_base=None, span=None, tl=None):
     if choice:
         y += 18 * K
         y = line(im, [tuple(r) for r in choice['q']], y, 38, 6) + 4 * K
-        f = jp(40)
-        em = 46 * K
+        cs = 40
         items = [('👍', choice['a']), ('🙌', choice['b'])]
-        widths = [em + 10 * K + d.textlength(t, font=f) for _, t in items]
-        gap = 40 * K
-        x = (W - sum(widths) - gap) / 2
+        while True:
+            f, em, gap = jp(cs), 46 * K * cs / 40, 40 * K * cs / 40
+            widths = [em + 10 * K + d.textlength(t, font=f) for _, t in items]
+            if sum(widths) + gap <= MAXW or cs <= 24:
+                break
+            cs -= 2
+        x = CX - (sum(widths) + gap) / 2
         # 2つを比べやすいように、👍は黄色、🙌は白で色を分ける
         for (e, t), w, col in zip(items, widths, (YELLOW, WHITE)):
-            im.alpha_composite(emoji_img(e, 46), (int(x), int(y + 2 * K)))
-            d.text((x + em + 10 * K, y - 4 * K), t, font=jp(40), fill=col,
+            im.alpha_composite(emoji_img(e, int(46 * cs / 40)), (int(x), int(y + 2 * K)))
+            d.text((x + em + 10 * K, y - 4 * K), t, font=f, fill=col,
                    stroke_width=int(6 * K), stroke_fill=INK)
             x += w + gap
     im.save(path)
