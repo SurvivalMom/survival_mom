@@ -177,7 +177,7 @@
         <div class="stat-chip-label">お気に入り</div>
       </div>
       <div class="stat-chip">
-        <div class="stat-chip-num">6 / 30</div>
+        <div class="stat-chip-num">6 / 100</div>
         <div class="stat-chip-label">体験版プロンプト</div>
       </div>
     </div>
@@ -194,8 +194,8 @@
 
   <!-- ロック残数 -->
   <div class="locked-count-banner">
-    🔒 <strong>あと24のプロンプト</strong>が製品版で解放されます<br>
-    全6シーン × 5枚（全30枚中）
+    🔒 <strong>あと94のプロンプト</strong>が製品版で解放されます<br>
+    いきしぶり・じゅけん・ゲームを含む<span style="display:inline-block">全9シーン・100枚</span>
   </div>
 
   <!-- プロンプトリスト -->
@@ -205,7 +205,7 @@
   <div class="cta-block">
     <div class="cta-eyebrow">＼ フル機能はこちら ／</div>
     <div class="cta-text">
-      全30枚のプロンプト・お気に入り保存<br>
+      全100枚のプロンプト・お気に入り保存<br>
       シーン別フィルター・ランダム機能<br>
       すべて使い放題
     </div>
@@ -230,30 +230,100 @@ var PROMPTS_FREE = [
 
 // ロックカード（存在だけ示す）
 var PROMPTS_LOCKED = [
-  { id:2,  situation:"morning",  tag:"したく",     color:"#f59e0b" },
-  { id:3,  situation:"morning",  tag:"したく",     color:"#f59e0b" },
-  { id:4,  situation:"morning",  tag:"もちもの",   color:"#f59e0b" },
-  { id:5,  situation:"morning",  tag:"きりかえ",   color:"#f59e0b" },
-  { id:7,  situation:"homework", tag:"しゅうちゅう",color:"#3b82f6" },
-  { id:8,  situation:"homework", tag:"もとめる",   color:"#3b82f6" },
-  { id:9,  situation:"homework", tag:"ほめる",     color:"#3b82f6" },
+  { id:2, situation:"morning", tag:"したく", color:"#f59e0b" },
+  { id:3, situation:"morning", tag:"したく", color:"#f59e0b" },
+  { id:4, situation:"morning", tag:"もちもの", color:"#f59e0b" },
+  { id:5, situation:"morning", tag:"きりかえ", color:"#f59e0b" },
+  { id:7, situation:"homework", tag:"しゅうちゅう", color:"#3b82f6" },
+  { id:8, situation:"homework", tag:"もとめる", color:"#3b82f6" },
+  { id:9, situation:"homework", tag:"ほめる", color:"#3b82f6" },
   { id:10, situation:"homework", tag:"とりかかり", color:"#3b82f6" },
-  { id:12, situation:"emotion",  tag:"きもちをきく",color:"#ef4444" },
-  { id:13, situation:"emotion",  tag:"けんか",     color:"#ef4444" },
-  { id:14, situation:"emotion",  tag:"こうかん",   color:"#ef4444" },
-  { id:15, situation:"emotion",  tag:"おちつき",   color:"#ef4444" },
-  { id:17, situation:"meal",     tag:"しょくじ",   color:"#10b981" },
-  { id:18, situation:"meal",     tag:"ながたべ",   color:"#10b981" },
-  { id:19, situation:"meal",     tag:"しょくじ",   color:"#10b981" },
-  { id:20, situation:"meal",     tag:"ほめる",     color:"#10b981" },
-  { id:22, situation:"night",    tag:"ねる",       color:"#8b5cf6" },
-  { id:23, situation:"night",    tag:"きりかえ",   color:"#8b5cf6" },
-  { id:24, situation:"night",    tag:"ふりかえり", color:"#8b5cf6" },
-  { id:25, situation:"night",    tag:"ねる",       color:"#8b5cf6" },
-  { id:27, situation:"school",   tag:"ともだち",   color:"#f97316" },
-  { id:28, situation:"school",   tag:"もんだい",   color:"#f97316" },
-  { id:29, situation:"school",   tag:"はげます",   color:"#f97316" },
-  { id:30, situation:"school",   tag:"ほうこく",   color:"#f97316" },
+  { id:12, situation:"emotion", tag:"きもちをきく", color:"#ef4444" },
+  { id:13, situation:"emotion", tag:"けんか", color:"#ef4444" },
+  { id:14, situation:"emotion", tag:"こうかん", color:"#ef4444" },
+  { id:15, situation:"emotion", tag:"おちつき", color:"#ef4444" },
+  { id:17, situation:"meal", tag:"しょくじ", color:"#10b981" },
+  { id:18, situation:"meal", tag:"ながたべ", color:"#10b981" },
+  { id:19, situation:"meal", tag:"しょくじ", color:"#10b981" },
+  { id:20, situation:"meal", tag:"ほめる", color:"#10b981" },
+  { id:22, situation:"night", tag:"ねる", color:"#8b5cf6" },
+  { id:23, situation:"night", tag:"きりかえ", color:"#8b5cf6" },
+  { id:24, situation:"night", tag:"ふりかえり", color:"#8b5cf6" },
+  { id:25, situation:"night", tag:"ねる", color:"#8b5cf6" },
+  { id:27, situation:"school", tag:"ともだち", color:"#f97316" },
+  { id:28, situation:"school", tag:"もんだい", color:"#f97316" },
+  { id:29, situation:"school", tag:"はげます", color:"#f97316" },
+  { id:30, situation:"school", tag:"ほうこく", color:"#f97316" },
+  { id:31, situation:"morning", tag:"したく", color:"#f59e0b" },
+  { id:32, situation:"morning", tag:"きりかえ", color:"#f59e0b" },
+  { id:33, situation:"morning", tag:"もちもの", color:"#f59e0b" },
+  { id:34, situation:"morning", tag:"きもち", color:"#f59e0b" },
+  { id:35, situation:"morning", tag:"ほめる", color:"#f59e0b" },
+  { id:36, situation:"morning", tag:"したく", color:"#f59e0b" },
+  { id:37, situation:"homework", tag:"しゅうちゅう", color:"#3b82f6" },
+  { id:38, situation:"homework", tag:"もとめる", color:"#3b82f6" },
+  { id:39, situation:"homework", tag:"きもち", color:"#3b82f6" },
+  { id:40, situation:"homework", tag:"ほめる", color:"#3b82f6" },
+  { id:41, situation:"homework", tag:"とりかかり", color:"#3b82f6" },
+  { id:42, situation:"homework", tag:"しゅうちゅう", color:"#3b82f6" },
+  { id:43, situation:"emotion", tag:"おちつき", color:"#ef4444" },
+  { id:44, situation:"emotion", tag:"きもちをきく", color:"#ef4444" },
+  { id:45, situation:"emotion", tag:"けんか", color:"#ef4444" },
+  { id:46, situation:"emotion", tag:"こうかん", color:"#ef4444" },
+  { id:47, situation:"emotion", tag:"きもちをきく", color:"#ef4444" },
+  { id:48, situation:"emotion", tag:"おちつき", color:"#ef4444" },
+  { id:49, situation:"emotion", tag:"ほめる", color:"#ef4444" },
+  { id:50, situation:"meal", tag:"しょくじ", color:"#10b981" },
+  { id:51, situation:"meal", tag:"ながたべ", color:"#10b981" },
+  { id:52, situation:"meal", tag:"しょくじ", color:"#10b981" },
+  { id:53, situation:"meal", tag:"かいわ", color:"#10b981" },
+  { id:54, situation:"meal", tag:"おてつだい", color:"#10b981" },
+  { id:55, situation:"night", tag:"ねる", color:"#8b5cf6" },
+  { id:56, situation:"night", tag:"きりかえ", color:"#8b5cf6" },
+  { id:57, situation:"night", tag:"ふりかえり", color:"#8b5cf6" },
+  { id:58, situation:"night", tag:"じゅんび", color:"#8b5cf6" },
+  { id:59, situation:"night", tag:"きもち", color:"#8b5cf6" },
+  { id:60, situation:"night", tag:"ほめる", color:"#8b5cf6" },
+  { id:61, situation:"school", tag:"ほうこく", color:"#f97316" },
+  { id:62, situation:"school", tag:"ともだち", color:"#f97316" },
+  { id:63, situation:"school", tag:"もんだい", color:"#f97316" },
+  { id:64, situation:"school", tag:"はげます", color:"#f97316" },
+  { id:65, situation:"school", tag:"もちもの", color:"#f97316" },
+  { id:66, situation:"school", tag:"きもち", color:"#f97316" },
+  { id:67, situation:"ikishiburi", tag:"きもちをきく", color:"#0ea5e9" },
+  { id:68, situation:"ikishiburi", tag:"やすむ", color:"#0ea5e9" },
+  { id:69, situation:"ikishiburi", tag:"きもちをきく", color:"#0ea5e9" },
+  { id:70, situation:"ikishiburi", tag:"みとおし", color:"#0ea5e9" },
+  { id:71, situation:"ikishiburi", tag:"すごしかた", color:"#0ea5e9" },
+  { id:72, situation:"ikishiburi", tag:"すごしかた", color:"#0ea5e9" },
+  { id:73, situation:"ikishiburi", tag:"ふりかえり", color:"#0ea5e9" },
+  { id:74, situation:"ikishiburi", tag:"がっこう", color:"#0ea5e9" },
+  { id:75, situation:"ikishiburi", tag:"みとおし", color:"#0ea5e9" },
+  { id:76, situation:"ikishiburi", tag:"うけとめる", color:"#0ea5e9" },
+  { id:77, situation:"ikishiburi", tag:"うけとめる", color:"#0ea5e9" },
+  { id:78, situation:"ikishiburi", tag:"ほめる", color:"#0ea5e9" },
+  { id:79, situation:"juken", tag:"ふあん", color:"#6366f1" },
+  { id:80, situation:"juken", tag:"テスト", color:"#6366f1" },
+  { id:81, situation:"juken", tag:"くらべない", color:"#6366f1" },
+  { id:82, situation:"juken", tag:"やすむ", color:"#6366f1" },
+  { id:83, situation:"juken", tag:"けいかく", color:"#6366f1" },
+  { id:84, situation:"juken", tag:"けいかく", color:"#6366f1" },
+  { id:85, situation:"juken", tag:"テスト", color:"#6366f1" },
+  { id:86, situation:"juken", tag:"きもちをきく", color:"#6366f1" },
+  { id:87, situation:"juken", tag:"やすむ", color:"#6366f1" },
+  { id:88, situation:"juken", tag:"ほめる", color:"#6366f1" },
+  { id:89, situation:"juken", tag:"テスト", color:"#6366f1" },
+  { id:90, situation:"game", tag:"やめどき", color:"#14b8a6" },
+  { id:91, situation:"game", tag:"ルール", color:"#14b8a6" },
+  { id:92, situation:"game", tag:"きょうみ", color:"#14b8a6" },
+  { id:93, situation:"game", tag:"ルール", color:"#14b8a6" },
+  { id:94, situation:"game", tag:"やすむ", color:"#14b8a6" },
+  { id:95, situation:"game", tag:"きもち", color:"#14b8a6" },
+  { id:96, situation:"game", tag:"きょうみ", color:"#14b8a6" },
+  { id:97, situation:"game", tag:"ルール", color:"#14b8a6" },
+  { id:98, situation:"game", tag:"おかね", color:"#14b8a6" },
+  { id:99, situation:"game", tag:"あんぜん", color:"#14b8a6" },
+  { id:100, situation:"game", tag:"ほめる", color:"#14b8a6" },
 ];
 
 var SITUATIONS = [
@@ -264,6 +334,9 @@ var SITUATIONS = [
   { id:"meal",     label:"ごはん",     icon:"🍚", color:"#10b981" },
   { id:"night",    label:"よる",       icon:"🌙", color:"#8b5cf6" },
   { id:"school",   label:"がっこう",   icon:"🏫", color:"#f97316" },
+  { id:"ikishiburi", label:"いきしぶり", icon:"🏠", color:"#0ea5e9" },
+  { id:"juken",    label:"じゅけん",   icon:"📚", color:"#6366f1" },
+  { id:"game",     label:"ゲーム・スマホ", icon:"🎮", color:"#14b8a6" },
 ];
 
 var curFilter = "all";
@@ -301,6 +374,8 @@ function renderList() {
 
   var freeFiltered   = curFilter === "all" ? PROMPTS_FREE   : PROMPTS_FREE.filter(function(p){ return p.situation === curFilter; });
   var lockedFiltered = curFilter === "all" ? PROMPTS_LOCKED : PROMPTS_LOCKED.filter(function(p){ return p.situation === curFilter; });
+  var lockedMore = 0;
+  if (curFilter === "all" && lockedFiltered.length > 12) { lockedMore = lockedFiltered.length - 12; lockedFiltered = lockedFiltered.slice(0, 12); }
   var sit = getSit(curFilter);
 
   // 使えるカード
@@ -344,6 +419,12 @@ function renderList() {
       '</div>';
     list.appendChild(div);
   });
+  if (lockedMore > 0) {
+    var more = document.createElement("div");
+    more.style.cssText = "text-align:center;font-size:13px;color:#94a3b8;font-weight:700;padding:8px 0 4px";
+    more.textContent = "ほか " + lockedMore + " 枚も製品版で使えます（上のシーンをえらぶと一覧が見られます）";
+    list.appendChild(more);
+  }
 
   // 統計更新
   document.getElementById("stat-used").textContent = used.length;
@@ -408,7 +489,7 @@ function pickRandom() {
   if (!pool.length) pool = PROMPTS_FREE.filter(function(p){
     return curFilter === "all" || p.situation === curFilter;
   });
-  if (!pool.length) return;
+  if (!pool.length) pool = PROMPTS_FREE.slice(); // 体験版に無いシーンでは、使えるカードから選ぶ
   var pick = pool[Math.floor(Math.random() * pool.length)];
   openModal(pick);
 }

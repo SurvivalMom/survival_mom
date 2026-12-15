@@ -171,6 +171,77 @@ function checkPw(){
       { id:28, situation:"school",   tag:"もんだい",   ng:"なんでそんなことしたの！",   ok:"そのとき、どんな気持ちだった？",                 tip:"行動より先に「気持ち」を聞きます。",                               color:"#f97316" },
       { id:29, situation:"school",   tag:"はげます",   ng:"がんばりなさい！",           ok:"むずかしいことがあったら、どう乗り越えた？",     tip:"乗り越えた経験を言語化させてレジリエンスを育てます。",             color:"#f97316" },
       { id:30, situation:"school",   tag:"ほうこく",   ng:"先生に何か言われた？",       ok:"今日、先生がおもしろいと思ったことを教えて。",   tip:"ネガティブな情報より楽しい情報を引き出します。",                   color:"#f97316" },
+      // 2026-12 追加（id 31〜100）
+      { id:31, situation:"morning", tag:"したく", ng:"何回言ったらわかるの！", ok:"次はなにをする番だっけ？", tip:"指示ではなく質問にすると、子どもが自分で手順を思い出します。", color:"#f59e0b" },
+      { id:32, situation:"morning", tag:"きりかえ", ng:"もう出る時間だよ！", ok:"時計の長い針が6になったら出発ね。", tip:"時間を目で見える形にすると、急かさなくても伝わります。", color:"#f59e0b" },
+      { id:33, situation:"morning", tag:"もちもの", ng:"ハンカチは？水筒は？", ok:"玄関のチェック表、一緒に指さししよう。", tip:"口で言う代わりに、見える仕組みに任せると親の言葉が減ります。", color:"#f59e0b" },
+      { id:34, situation:"morning", tag:"きもち", ng:"朝からぐずぐずしないの！", ok:"今朝はちょっと重たい感じ？", tip:"だるさを先に言葉にしてもらうと、動き出しが早くなることがあります。", color:"#f59e0b" },
+      { id:35, situation:"morning", tag:"ほめる", ng:"(何も言わない)", ok:"今日は自分で起きられたね。", tip:"当たり前に見えることこそ、言葉にして返します。", color:"#f59e0b" },
+      { id:36, situation:"morning", tag:"したく", ng:"早く顔洗って！", ok:"顔洗うのと歯みがき、どっちを先にする？", tip:"順番を選ばせると「やらされ感」が減ります。", color:"#f59e0b" },
+      { id:37, situation:"homework", tag:"しゅうちゅう", ng:"だらだらしないの！", ok:"タイマー10分だけ、よーいどん。", tip:"終わりが見えると取りかかりやすくなります。", color:"#3b82f6" },
+      { id:38, situation:"homework", tag:"もとめる", ng:"字が汚い！書き直し！", ok:"この中で、いちばんきれいに書けた字はどれ？", tip:"できている所を本人に見つけてもらうと、次も丁寧になります。", color:"#3b82f6" },
+      { id:39, situation:"homework", tag:"きもち", ng:"泣いてもやるしかないでしょ！", ok:"今日はどこまでなら、できそう？", tip:"量を本人と決め直すと、投げ出さずに済みます。", color:"#3b82f6" },
+      { id:40, situation:"homework", tag:"ほめる", ng:"やればできるじゃない", ok:"さっきより早く手が動いてたね。", tip:"比べるのはほかの子ではなく、少し前の本人です。", color:"#3b82f6" },
+      { id:41, situation:"homework", tag:"とりかかり", ng:"いつになったらやるの！", ok:"おやつのあと？夕ごはんの前？", tip:"始める時間を二択にすると、約束が守られやすくなります。", color:"#3b82f6" },
+      { id:42, situation:"homework", tag:"しゅうちゅう", ng:"よそ見しない！", ok:"机の上、なにを置いとくと気が散らない？", tip:"注意するより、気が散らない場所を一緒に作ります。", color:"#3b82f6" },
+      { id:43, situation:"emotion", tag:"おちつき", ng:"いい加減にしなさい！", ok:"いったん離れて、お水飲んでこよう。", tip:"気持ちが高ぶっているときは、話すより場所を変えます。", color:"#ef4444" },
+      { id:44, situation:"emotion", tag:"きもちをきく", ng:"何が気に入らないの！", ok:"嫌だったこと、ひとつだけ教えて。", tip:"「ひとつだけ」にすると答えやすくなります。", color:"#ef4444" },
+      { id:45, situation:"emotion", tag:"けんか", ng:"お兄ちゃんでしょ！", ok:"どっちの話も聞きたいな。先にどうぞ。", tip:"立場ではなく、その子の言い分から聞きます。", color:"#ef4444" },
+      { id:46, situation:"emotion", tag:"こうかん", ng:"叩いちゃダメ！", ok:"叩きたくなるくらい嫌だったんだね。言葉で言うと？", tip:"気持ちは認めて、行動だけを言い換える練習をします。", color:"#ef4444" },
+      { id:47, situation:"emotion", tag:"きもちをきく", ng:"大丈夫でしょ", ok:"大丈夫じゃなくてもいいよ。", tip:"「大丈夫」を求めないと、本音が出やすくなります。", color:"#ef4444" },
+      { id:48, situation:"emotion", tag:"おちつき", ng:"すねないの！", ok:"話したくなったら、いつでも呼んでね。", tip:"無理に聞き出さず、戻ってこられる場所を残します。", color:"#ef4444" },
+      { id:49, situation:"emotion", tag:"ほめる", ng:"(何も言わない)", ok:"さっき、怒っても叩かなかったね。", tip:"我慢できた瞬間を見つけて伝えると、次の我慢につながります。", color:"#ef4444" },
+      { id:50, situation:"meal", tag:"しょくじ", ng:"好き嫌いしないの！", ok:"これ、どんなところが苦手？", tip:"苦手の理由（におい・かたさなど）が分かると、工夫できます。", color:"#10b981" },
+      { id:51, situation:"meal", tag:"ながたべ", ng:"テレビ見ながら食べない！", ok:"ごはんの間、テレビは休けいにしよう。", tip:"禁止ではなく「休けい」と言い換えると受け入れやすくなります。", color:"#10b981" },
+      { id:52, situation:"meal", tag:"しょくじ", ng:"こぼさないで！", ok:"お皿をもうちょっと手前に置いてみよう。", tip:"結果を叱るより、やり方をひとつだけ伝えます。", color:"#10b981" },
+      { id:53, situation:"meal", tag:"かいわ", ng:"(だまって食べる)", ok:"今日、いちばん笑ったのはどんなとき？", tip:"食卓は話しやすい時間。答えやすい質問から始めます。", color:"#10b981" },
+      { id:54, situation:"meal", tag:"おてつだい", ng:"ちょっとは手伝って！", ok:"お箸を並べる係、お願いできる？", tip:"役割を小さく決めると、手伝いが続きます。", color:"#10b981" },
+      { id:55, situation:"night", tag:"ねる", ng:"いつまで起きてるの！", ok:"寝る前に絵本とお話、どっちにする？", tip:"寝る前の楽しみを選ばせると、布団に向かいやすくなります。", color:"#8b5cf6" },
+      { id:56, situation:"night", tag:"きりかえ", ng:"歯みがきは！？", ok:"歯みがき競争、どっちが先に終わるかな。", tip:"遊びにすると、毎晩の言い合いが減ります。", color:"#8b5cf6" },
+      { id:57, situation:"night", tag:"ふりかえり", ng:"今日も怒られてばっかりだったね", ok:"今日、自分でがんばったなって思うのはどこ？", tip:"一日の終わりは、できたことで閉じます。", color:"#8b5cf6" },
+      { id:58, situation:"night", tag:"じゅんび", ng:"明日の準備しなさい！", ok:"明日の朝の自分が楽になるもの、ひとつ用意しよう。", tip:"「明日の自分を助ける」と考えると動きやすくなります。", color:"#8b5cf6" },
+      { id:59, situation:"night", tag:"きもち", ng:"早く寝ないと明日起きられないよ", ok:"眠れない感じ？何か気になってる？", tip:"眠れない理由に、心配ごとが隠れていることがあります。", color:"#8b5cf6" },
+      { id:60, situation:"night", tag:"ほめる", ng:"(何も言わない)", ok:"今日も一日おつかれさま。いてくれてうれしいよ。", tip:"何もできなかった日でも、いてくれること自体を言葉にします。", color:"#8b5cf6" },
+      { id:61, situation:"school", tag:"ほうこく", ng:"ちゃんと話を聞いてた？", ok:"今日の授業で、ひとつだけ覚えてることある？", tip:"「ひとつだけ」で、答えるハードルを下げます。", color:"#f97316" },
+      { id:62, situation:"school", tag:"ともだち", ng:"いじめられてない？", ok:"休み時間は、だいたい何してるの？", tip:"直接聞くより、毎日の様子から少しずつ知ります。", color:"#f97316" },
+      { id:63, situation:"school", tag:"もんだい", ng:"先生から電話があったよ！", ok:"先生から電話があったんだ。あなたの話も聞かせて。", tip:"先生の話より先に、本人の言い分を聞きます。", color:"#f97316" },
+      { id:64, situation:"school", tag:"はげます", ng:"テストの点、なにこれ！", ok:"この問題、どうやって解こうとしたの？", tip:"点数より考え方に目を向けると、次につながります。", color:"#f97316" },
+      { id:65, situation:"school", tag:"もちもの", ng:"プリント出しなさいって言ったでしょ！", ok:"ランドセルからプリントを出す場所、決めておこうか。", tip:"毎日の「言った・言わない」を、仕組みで減らします。", color:"#f97316" },
+      { id:66, situation:"school", tag:"きもち", ng:"学校楽しいでしょ？", ok:"学校で、ちょっとしんどいことってある？", tip:"「楽しい」を前提にしない聞き方が、本音を引き出します。", color:"#f97316" },
+      { id:67, situation:"ikishiburi", tag:"きもちをきく", ng:"なんで行けないの！", ok:"行きたくない気持ち、10のうちいくつくらい？", tip:"理由を問い詰めるより、気持ちの大きさを数字で聞きます。", color:"#0ea5e9" },
+      { id:68, situation:"ikishiburi", tag:"やすむ", ng:"みんな行ってるよ", ok:"今日は休もう。休むって決めたら、ゆっくりしよう。", tip:"休むと決めた日は、うしろめたさなく休めるようにします。", color:"#0ea5e9" },
+      { id:69, situation:"ikishiburi", tag:"きもちをきく", ng:"ずる休みでしょ", ok:"体と心、どっちがしんどい？", tip:"行きしぶりの裏には、体のサインも心のサインもあります。", color:"#0ea5e9" },
+      { id:70, situation:"ikishiburi", tag:"みとおし", ng:"明日は行くよね？", ok:"明日のことは、明日の朝に一緒に考えよう。", tip:"先の約束を急がせないことで、夜の不安を減らします。", color:"#0ea5e9" },
+      { id:71, situation:"ikishiburi", tag:"すごしかた", ng:"このままだと勉強についていけないよ", ok:"今、家でやってみたいことはある？", tip:"不安を伝える前に、本人が動けそうなことを探します。", color:"#0ea5e9" },
+      { id:72, situation:"ikishiburi", tag:"すごしかた", ng:"ゲームばっかりして！", ok:"そのゲーム、どこがおもしろいの？教えて。", tip:"好きなことの話は、話してくれる入口になります。", color:"#0ea5e9" },
+      { id:73, situation:"ikishiburi", tag:"ふりかえり", ng:"一日中なにしてたの？", ok:"今日、ちょっとでも楽しかったことある？", tip:"「何をしたか」より「どう過ごせたか」を聞きます。", color:"#0ea5e9" },
+      { id:74, situation:"ikishiburi", tag:"がっこう", ng:"先生も心配してるよ", ok:"先生に何か伝えてほしいこと、ある？", tip:"本人の気持ちを代わりに届ける役を申し出ます。", color:"#0ea5e9" },
+      { id:75, situation:"ikishiburi", tag:"みとおし", ng:"せめて保健室だけでも", ok:"もし行くとしたら、どこならちょっと平気そう？", tip:"行き先は親が決めず、本人の「ここなら」を待ちます。", color:"#0ea5e9" },
+      { id:76, situation:"ikishiburi", tag:"うけとめる", ng:"甘えてるだけでしょ", ok:"話してくれてありがとう。", tip:"打ち明けてくれたことを、まず受け取ります。", color:"#0ea5e9" },
+      { id:77, situation:"ikishiburi", tag:"うけとめる", ng:"お母さんだって大変なんだよ", ok:"どうしたらいいか、お母さんも一緒に考えるね。", tip:"親のしんどさは、ほかの大人に聞いてもらって大丈夫。子どもには味方だと伝えます。", color:"#0ea5e9" },
+      { id:78, situation:"ikishiburi", tag:"ほめる", ng:"(何も言わない)", ok:"今日、起きてごはん食べられたね。", tip:"学校以外の「できた」も、ちゃんと言葉にします。", color:"#0ea5e9" },
+      { id:79, situation:"juken", tag:"ふあん", ng:"このままだと落ちるよ！", ok:"今いちばん不安な科目はどれ？", tip:"おどすより、不安の中身を一緒に分けます。", color:"#6366f1" },
+      { id:80, situation:"juken", tag:"テスト", ng:"なんでこの点数なの！", ok:"この問題、もう一回一緒に解いてみようか。", tip:"点数を責めるより、1問を一緒にやり直します。", color:"#6366f1" },
+      { id:81, situation:"juken", tag:"くらべない", ng:"〇〇ちゃんはもう上のクラスだよ", ok:"先月のあなたより、ここが解けるようになったね。", tip:"比べる相手は、ほかの子ではなく前の本人です。", color:"#6366f1" },
+      { id:82, situation:"juken", tag:"やすむ", ng:"遊んでる場合じゃないでしょ！", ok:"休けいは何分にする？決めたらタイマーかけよう。", tip:"休むことも計画に入れると、勉強に戻りやすくなります。", color:"#6366f1" },
+      { id:83, situation:"juken", tag:"けいかく", ng:"塾の宿題、終わってないの？", ok:"今日の分、どこまでなら終わりそう？", tip:"全部を求めず、今日の目標を本人と決めます。", color:"#6366f1" },
+      { id:84, situation:"juken", tag:"けいかく", ng:"もっと本気出して！", ok:"本気出すって、どんなことをすることだと思う？", tip:"あいまいな言葉を、具体的な行動に置き換えます。", color:"#6366f1" },
+      { id:85, situation:"juken", tag:"テスト", ng:"だから言ったでしょ", ok:"どこでつまずいたか、一緒に見つけよう。", tip:"失敗を責めず、原因探しを一緒にやります。", color:"#6366f1" },
+      { id:86, situation:"juken", tag:"きもちをきく", ng:"もう受験やめたら？", ok:"受験のこと、いまどう思ってる？", tip:"親のいら立ちではなく、本人の気持ちを確かめます。", color:"#6366f1" },
+      { id:87, situation:"juken", tag:"やすむ", ng:"眠いなら寝なさい！", ok:"今日はここまでにして、明日の朝ちょっとやろうか。", tip:"疲れた夜は、続けるより切り上げることも大事です。", color:"#6366f1" },
+      { id:88, situation:"juken", tag:"ほめる", ng:"(何も言わない)", ok:"毎日机に向かってるの、ちゃんと見てるよ。", tip:"結果が出る前のがんばりを、言葉にして伝えます。", color:"#6366f1" },
+      { id:89, situation:"juken", tag:"テスト", ng:"模試の結果、見せなさい", ok:"模試、見せてもいいと思ったら見せてね。", tip:"見せるタイミングを本人に任せると、隠さなくなります。", color:"#6366f1" },
+      { id:90, situation:"game", tag:"やめどき", ng:"いつまでゲームしてるの！", ok:"今のステージ、あとどのくらいで終わる？", tip:"区切りのいいところを本人に言ってもらいます。", color:"#14b8a6" },
+      { id:91, situation:"game", tag:"ルール", ng:"もうゲーム禁止！", ok:"ゲームの時間、一緒にルールを決めよう。", tip:"親が決めたルールより、一緒に決めたルールの方が守られます。", color:"#14b8a6" },
+      { id:92, situation:"game", tag:"きょうみ", ng:"スマホばっかり見て！", ok:"今なに見てるの？おもしろいの教えて。", tip:"取り上げる前に、何が好きかを知ります。", color:"#14b8a6" },
+      { id:93, situation:"game", tag:"ルール", ng:"約束守れないなら没収！", ok:"約束、守れなかったのはどこが難しかった？", tip:"罰の前に、守れなかった理由を聞きます。", color:"#14b8a6" },
+      { id:94, situation:"game", tag:"やすむ", ng:"目が悪くなるよ！", ok:"30分たったら、一回遠くを見る休けいしよう。", tip:"おどしではなく、具体的な休み方を伝えます。", color:"#14b8a6" },
+      { id:95, situation:"game", tag:"きもち", ng:"負けてイライラするならやめなさい！", ok:"くやしかったね。どこで負けちゃった？", tip:"くやしい気持ちを言葉にできると、切り替えが早くなります。", color:"#14b8a6" },
+      { id:96, situation:"game", tag:"きょうみ", ng:"動画ばっかり見てないで！", ok:"その動画の人、どんなところが好き？", tip:"好きなものの話から、子どもの世界を知ります。", color:"#14b8a6" },
+      { id:97, situation:"game", tag:"ルール", ng:"寝る前のスマホはダメ！", ok:"スマホのおやすみ場所、どこにする？", tip:"置き場所を決めると、毎晩の取り合いが減ります。", color:"#14b8a6" },
+      { id:98, situation:"game", tag:"おかね", ng:"課金なんて絶対ダメ！", ok:"それ、どうしてほしいと思ったの？", tip:"頭ごなしに断る前に、ほしい理由を聞きます。", color:"#14b8a6" },
+      { id:99, situation:"game", tag:"あんぜん", ng:"知らない人とやりとりしないで！", ok:"ゲームで話してる人、どんな人？", tip:"禁止だけだと隠れて使います。まず話せる関係を作ります。", color:"#14b8a6" },
+      { id:100, situation:"game", tag:"ほめる", ng:"(何も言わない)", ok:"時間どおりにやめられたね。", tip:"守れた日に一言かけると、次も守りやすくなります。", color:"#14b8a6" },
     ];
 
     const SITUATIONS = [
@@ -181,6 +252,9 @@ function checkPw(){
       { id:"meal",     label:"ごはん",     icon:"🍚", color:"#10b981" },
       { id:"night",    label:"よる",       icon:"🌙", color:"#8b5cf6" },
       { id:"school",   label:"がっこう",   icon:"🏫", color:"#f97316" },
+      { id:"ikishiburi", label:"いきしぶり", icon:"🏠", color:"#0ea5e9" },
+      { id:"juken",    label:"じゅけん",   icon:"📚", color:"#6366f1" },
+      { id:"game",     label:"ゲーム・スマホ", icon:"🎮", color:"#14b8a6" },
     ];
 
     function DialogPrompt() {
@@ -190,8 +264,8 @@ function checkPw(){
       const [favorites, setFavorites]     = useState(() => { try { return JSON.parse(localStorage.getItem("tdl_dp_fav")||"[]"); } catch { return []; } });
       const [used, setUsed]               = useState(() => { try { return JSON.parse(localStorage.getItem("tdl_dp_used")||"[]"); } catch { return []; } });
 
-      useEffect(() => { localStorage.setItem("tdl_dp_fav",  JSON.stringify(favorites)); }, [favorites]);
-      useEffect(() => { localStorage.setItem("tdl_dp_used", JSON.stringify(used));      }, [used]);
+      useEffect(() => { try { localStorage.setItem("tdl_dp_fav",  JSON.stringify(favorites)); } catch {} }, [favorites]);
+      useEffect(() => { try { localStorage.setItem("tdl_dp_used", JSON.stringify(used)); } catch {} }, [used]);
 
       function toggleFav(id) {
         setFavorites(prev => prev.includes(id) ? prev.filter(x => x!==id) : [...prev, id]);
