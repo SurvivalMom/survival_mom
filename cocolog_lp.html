@@ -749,6 +749,17 @@
     /* ── 2026-12 見出しの改行（スマホ） ── */
     .hero-desc { word-break: auto-phrase; }
     @media (max-width: 600px) { .hero-desc br { display: none; } .hero-desc { text-align: left; } }
+    /* ── 2026-12 使う人の役割 ── */
+    .roles-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:48px; }
+    .role-card { background:rgba(78,128,104,0.07); border:1px solid rgba(78,128,104,0.22); border-radius:14px; padding:28px 24px; }
+    .role-who { font-size:0.95rem; font-weight:700; color:var(--teal2); margin-bottom:14px; }
+    .role-card ul, .handoff-text, .handoff-note { word-break:auto-phrase; }
+    .role-card ul { margin:0; padding-left:1.2em; color:rgba(255,255,255,0.8); font-size:0.92rem; line-height:1.9; }
+    .handoff { margin-top:28px; border-left:3px solid var(--teal2); padding:20px 24px; background:rgba(255,255,255,0.03); }
+    .handoff-label { font-size:0.8rem; color:rgba(255,255,255,0.55); margin-bottom:8px; }
+    .handoff-text { font-family:'Noto Serif JP', serif; font-size:1.05rem; color:white; line-height:1.9; margin:0 0 12px; }
+    .handoff-note { font-size:0.85rem; color:rgba(255,255,255,0.6); line-height:1.9; margin:0; }
+    @media (max-width: 700px) { .roles-grid { grid-template-columns:1fr; } .handoff-note br { display:none; } }
   </style>
 </head>
 <body>
@@ -758,7 +769,7 @@
   <div class="hero-inner fade-in">
     <span class="hero-sub">管理者・施設長・経営者のあなたへ</span>
     <h1><span style="display:inline-block">「大丈夫です」の</span><span style="display:inline-block">下に、</span><br><em><span style="display:inline-block">辞める理由が</span><span style="display:inline-block">沈んでいる。</span></em></h1>
-    <p class="hero-desc">退職届は、ある日突然出てくるように見えます。<br>でも本当は、何か月も前から小さなサインが出ています。<br>見落としてきたのは、あなたが現場を見ていないからではありません。<br>忙しすぎて、見える場所にサインが残らないからです。<br>ここログは、毎日の会話からそのサインを拾って残す記録ツールです。</p>
+    <p class="hero-desc">退職届は、ある日突然出てくるように見えます。<br>でも本当は、何か月も前から小さなサインが出ています。<br>見落としてきたのは、あなたが現場を見ていないからではありません。<br>忙しすぎて、見える場所にサインが残らないからです。<br>ここログは、現場の主任が毎日の会話からそのサインを拾い、<br>あなたに届くように残す記録ツールです。</p>
 
     <!-- Iceberg SVG -->
     <div class="iceberg-wrap">
@@ -990,6 +1001,46 @@
         <h3>定着</h3>
         <p>次回の面談用ポジティブメモを残し、承認欲求を満たし定着へ繋げます。記録が関係を育てます。</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHO USES IT ══ -->
+<section style="background:#0b1a1f; padding:100px 24px;">
+  <div style="max-width:1000px; margin:0 auto;">
+    <div class="fade-in">
+      <span class="label">Who Uses It</span>
+      <h2><span style="display:inline-block">導入を決めるのは、</span><span style="display:inline-block">あなた。</span><br><em><span style="display:inline-block">毎日使うのは、</span><span style="display:inline-block">現場の主任です。</span></em></h2>
+      <p class="lead" style="margin-top:16px;">
+        辞める前のサインに一番近いのは、毎日シフトに入っている主任や現場リーダーです。<br>
+        でも主任は、自分の仕事を回しながら部下の様子も見ていて、記録まで手が回りません。<br>
+        ここログは、その主任が部下と話したあとに一言残すだけで使える道具です。
+      </p>
+    </div>
+
+    <div class="roles-grid fade-in">
+      <div class="role-card">
+        <div class="role-who">主任・現場リーダーがすること</div>
+        <ul>
+          <li>部下と話したあと、気になったことを一言とタグで残す</li>
+          <li>アプリが「寄り添う」か「育てる」かのヒントを返す</li>
+          <li>ひとりで抱えずに、記録ごと上に相談できる</li>
+        </ul>
+      </div>
+      <div class="role-card">
+        <div class="role-who">施設長・管理者・経営者がすること</div>
+        <ul>
+          <li>主任に「使っていいよ」と言い、記録する時間を渡す</li>
+          <li>月に1回、主任と記録を一緒に見る時間をつくる</li>
+          <li>サインに気づいた主任に「よく気づいたね」と返す</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="handoff fade-in">
+      <div class="handoff-label">主任に渡すときの一言（例）</div>
+      <p class="handoff-text">「辞める前に気づけたら、と思っていて。気になる人がいたら、ここに一言だけ残してほしい。評価には使わないから。月に1回、一緒に見よう。」</p>
+      <p class="handoff-note">「記録しておいて」と頼むだけだと、主任の仕事が1つ増えたように聞こえます。<br>「一緒に見よう」と添えると、ひとりで抱えなくていい、と伝わります。続くかどうかは、この一言でかなり変わります。</p>
     </div>
   </div>
 </section>
