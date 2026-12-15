@@ -78,6 +78,7 @@ https://survivalmom.github.io/survival_mom/
 ## 3. 巧緻性×言語トレーニングカード
 
 NoLang: https://no-lang.com/video/dfa53912-36ea-4ec5-a8c0-1019bfbc65e4
+YouTube: https://youtu.be/p8dVp-7P5po（2026-12-20 21:00 公開予約・トップと体験版に埋め込み済み）
 
 **タイトル**
 家でできる手先と言葉の練習｜ひも通し・はさみ・指示聞き【巧緻性×言語トレーニングカード】
