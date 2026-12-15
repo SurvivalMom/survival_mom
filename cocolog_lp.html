@@ -759,7 +759,9 @@
     .handoff-label { font-size:0.8rem; color:rgba(255,255,255,0.55); margin-bottom:8px; }
     .handoff-text { font-family:'Noto Serif JP', serif; font-size:1.05rem; color:white; line-height:1.9; margin:0 0 12px; }
     .handoff-note { font-size:0.85rem; color:rgba(255,255,255,0.6); line-height:1.9; margin:0; }
-    @media (max-width: 700px) { .roles-grid { grid-template-columns:1fr; } .handoff-note br { display:none; } }
+    .custom-note { margin-top:20px; font-size:0.82rem; color:rgba(255,255,255,0.5); line-height:1.9; word-break:auto-phrase; }
+    .custom-note a { color:var(--teal2); text-decoration:underline; text-underline-offset:3px; }
+    @media (max-width: 700px) { .custom-note br { display:none; } .roles-grid { grid-template-columns:1fr; } .handoff-note br { display:none; } }
   </style>
 </head>
 <body>
@@ -1042,6 +1044,7 @@
       <p class="handoff-text">「辞める前に気づけたら、と思っていて。気になる人がいたら、ここに一言だけ残してほしい。評価には使わないから。月に1回、一緒に見よう。」</p>
       <p class="handoff-note">「記録しておいて」と頼むだけだと、主任の仕事が1つ増えたように聞こえます。<br>「一緒に見よう」と添えると、ひとりで抱えなくていい、と伝わります。続くかどうかは、この一言でかなり変わります。</p>
     </div>
+    <p class="custom-note fade-in">標準のここログは、評価のための道具ではありません。<br>人事評価や評価面談の資料としても使いたい法人には、<a href="#estimate-section">法人ごとのカスタマイズ（費用別途）</a>で対応します。</p>
   </div>
 </section>
 
