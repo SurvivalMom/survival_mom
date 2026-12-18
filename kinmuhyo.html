@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>勤務表メーカー | 介護施設の1か月の勤務表を自動で組む</title>
+<meta name="description" content="介護施設の管理者・リーダーへ。希望休、夜勤→明け→休み、連勤の上限、公休数、必要人数、職員の組み合わせの配慮を入れると、1か月の勤務表の案を自動で組みます。登録不要、データはこの端末の中だけに保存されます。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3f0; --surface: #ffffff; --surface2: #faf9f7;
+    --forest: #2d4a3e; --forest2: #3d6452; --forest3: #4e8068; --forest-lt: #d4e8df; --forest-xl: #eef6f2;
+    --amber: #c8922a; --amber2: #e8b050; --amber-lt: #fdf3e0;
+    --coral: #c85a4a; --coral-lt: #fde8e5;
+    --ink: #1c2420; --ink2: #3a4840; --ink3: #6a7870; --ink4: #a0aca8;
+    --border: rgba(28,36,32,0.12); --border2: rgba(28,36,32,0.06);
+    --shadow-sm: 0 1px 3px rgba(28,36,32,0.07);
+    --shadow: 0 4px 20px rgba(28,36,32,0.09), 0 1px 4px rgba(28,36,32,0.05);
+    --r-lg: 14px; --r-md: 9px; --r-sm: 6px;
+  }
+  *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; min-height: 100vh; font-size: 15px; }
+  button, input, select { font-family: inherit; font-size: inherit; }
+
+  .app-header { background: var(--forest); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 50; }
+  .app-logo { color: #fff; font-family: 'Noto Serif JP', serif; font-size: 1.1rem; font-weight: 700; letter-spacing: .03em; }
+  .app-logo span { color: var(--amber2); }
+  .app-logo small { display: block; font-family: 'Noto Sans JP', sans-serif; font-size: .7rem; font-weight: 400; opacity: .75; letter-spacing: .05em; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: var(--r-sm); font-size: .82rem; font-weight: 700; border: 1px solid transparent; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .btn-hd { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }
+  .btn-hd:hover { background: rgba(255,255,255,.12); }
+  .btn-primary { background: var(--forest); color: #fff; }
+  .btn-primary:hover { background: var(--forest2); }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: var(--amber2); }
+  .btn-line { background: var(--surface); color: var(--ink2); border-color: var(--border); }
+  .btn-line:hover { border-color: var(--forest3); color: var(--forest); }
+  .btn-danger { background: var(--surface); color: var(--coral); border-color: rgba(200,90,74,.35); }
+  .btn-mini { padding: 4px 9px; font-size: .75rem; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .sample-banner { background: var(--amber-lt); color: #7a5612; font-size: .82rem; text-align: center; padding: 8px 16px; border-bottom: 1px solid rgba(200,146,42,.25); }
+
+  .tabs { display: flex; gap: 4px; overflow-x: auto; padding: 14px 20px 0; max-width: 1280px; margin: 0 auto; }
+  .tab { padding: 10px 16px; border-radius: var(--r-md) var(--r-md) 0 0; background: transparent; border: none; cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--ink3); white-space: nowrap; }
+  .tab .num { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; background: var(--border); color: var(--ink2); font-size: .72rem; text-align: center; margin-right: 6px; }
+  .tab.active { background: var(--surface); color: var(--forest); box-shadow: var(--shadow-sm); }
+  .tab.active .num { background: var(--forest); color: #fff; }
+
+  .app-body { max-width: 1280px; margin: 0 auto; padding: 0 20px 80px; }
+  .panel { background: var(--surface); border-radius: 0 var(--r-lg) var(--r-lg) var(--r-lg); box-shadow: var(--shadow); padding: 24px; display: none; }
+  .panel.active { display: block; }
+  .panel h2 { font-family: 'Noto Serif JP', serif; font-size: 1.15rem; color: var(--forest); margin-bottom: 6px; }
+  .panel h3 { font-size: .95rem; color: var(--ink); margin: 26px 0 8px; padding-left: 10px; border-left: 4px solid var(--forest3); }
+  .lead { color: var(--ink3); font-size: .86rem; margin-bottom: 16px; }
+  .note { background: var(--forest-xl); border: 1px solid var(--forest-lt); color: var(--ink2); border-radius: var(--r-md); padding: 12px 14px; font-size: .82rem; margin: 12px 0; }
+  .warn { background: var(--amber-lt); border: 1px solid rgba(200,146,42,.3); color: #6b4a0e; border-radius: var(--r-md); padding: 12px 14px; font-size: .82rem; margin: 12px 0; }
+
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--ink3); font-weight: 500; }
+  input[type=text], input[type=number], select { padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--ink); min-width: 0; }
+  input[type=number] { width: 64px; }
+  input[type=color] { width: 34px; height: 30px; border: 1px solid var(--border); border-radius: 6px; padding: 1px; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--forest-lt); border-color: var(--forest3); }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); }
+  table.form { border-collapse: collapse; width: 100%; font-size: .82rem; }
+  table.form th { background: var(--surface2); color: var(--ink3); font-weight: 700; font-size: .75rem; padding: 8px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  table.form td { padding: 6px 8px; border-bottom: 1px solid var(--border2); vertical-align: middle; white-space: nowrap; }
+  table.form td.wrap { white-space: normal; }
+  .chk { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; font-size: .78rem; color: var(--ink2); cursor: pointer; }
+  .dow-toggle { display: inline-flex; gap: 2px; }
+  .dow-toggle label { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; border: 1px solid var(--border); font-size: .72rem; cursor: pointer; background: #fff; color: var(--ink4); user-select: none; }
+  .dow-toggle input { display: none; }
+  .dow-toggle input:checked + span { color: #fff; }
+  .dow-toggle label.on { background: var(--forest3); color: #fff; border-color: var(--forest3); }
+
+  .cal-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cal-day { width: 42px; padding: 4px 0; text-align: center; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; font-size: .75rem; background: #fff; user-select: none; line-height: 1.3; }
+  .cal-day.hol { background: var(--coral-lt); border-color: rgba(200,90,74,.35); color: var(--coral); font-weight: 700; }
+
+  /* 勤務表 */
+  .grid-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); max-height: 75vh; background: #fff; }
+  table.grid { border-collapse: separate; border-spacing: 0; font-size: .78rem; }
+  table.grid th, table.grid td { border-right: 1px solid var(--border2); border-bottom: 1px solid var(--border2); text-align: center; padding: 0; height: 30px; min-width: 32px; }
+  table.grid thead th { position: sticky; top: 0; background: var(--surface2); z-index: 3; font-weight: 700; color: var(--ink2); line-height: 1.15; padding: 3px 0; }
+  table.grid thead th.hol { color: var(--coral); }
+  table.grid .name { position: sticky; left: 0; background: #fff; z-index: 2; text-align: left; padding: 0 10px; min-width: 96px; white-space: nowrap; font-weight: 700; }
+  table.grid thead th.name { z-index: 4; background: var(--surface2); }
+  table.grid .name .tag { font-size: .65rem; font-weight: 500; color: var(--ink3); margin-left: 4px; }
+  table.grid td.cell { cursor: pointer; font-weight: 700; position: relative; }
+  table.grid td.cell:hover { outline: 2px solid var(--forest3); outline-offset: -2px; }
+  table.grid td.cell.req::after { content: ''; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+  table.grid td.cell.lock::before { content: '🔒'; position: absolute; left: 1px; top: -1px; font-size: 8px; }
+  table.grid td.cell.bad { box-shadow: inset 0 0 0 2px var(--coral); }
+  table.grid td.sum { background: var(--surface2); font-size: .74rem; color: var(--ink2); min-width: 40px; }
+  table.grid td.sum.bad { background: var(--coral-lt); color: var(--coral); font-weight: 700; }
+  table.grid tr.need td { background: var(--surface2); font-size: .74rem; }
+  table.grid tr.need td.short { background: var(--coral-lt); color: var(--coral); font-weight: 700; }
+  table.grid tr.need td.over { color: var(--amber); }
+  table.grid tr.need .name { background: var(--surface2); font-weight: 500; font-size: .74rem; }
+  table.grid tr.sep td { border-top: 2px solid var(--border); }
+
+  .progress { height: 8px; background: var(--border2); border-radius: 8px; overflow: hidden; margin: 10px 0; display: none; }
+  .progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--forest3), var(--amber2)); transition: width .1s; }
+
+  .result-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 14px 0; }
+  .rcard { border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 12px; font-size: .8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .rcard.ok { background: var(--forest-xl); border-color: var(--forest-lt); }
+  .rcard.ng { background: var(--coral-lt); border-color: rgba(200,90,74,.35); color: var(--coral); }
+  .rcard.na { color: var(--ink4); }
+  .rcard b { white-space: nowrap; }
+  .vlist { font-size: .8rem; max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 12px; background: #fff; }
+  .vlist li { list-style: none; padding: 3px 0; border-bottom: 1px dashed var(--border2); }
+  .vlist li.hard::before { content: '● '; color: var(--coral); }
+  .vlist li.soft::before { content: '● '; color: var(--amber); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; font-size: .75rem; }
+  .legend span { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border); }
+
+  .pop { position: fixed; z-index: 200; background: #fff; border-radius: var(--r-md); box-shadow: var(--shadow); border: 1px solid var(--border); padding: 10px; display: none; width: 230px; }
+  .pop .codes { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .pop .codes button { min-width: 36px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; font-weight: 700; }
+  .pop .ttl { font-size: .78rem; color: var(--ink3); }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: .84rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 300; }
+  .toast.show { opacity: .92; }
+
+  .footer { text-align: center; color: var(--ink4); font-size: .75rem; margin-top: 28px; line-height: 1.9; }
+
+  @media (max-width: 640px) {
+    .panel { padding: 16px; }
+    .app-header { padding: 12px 14px; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    body { background: #fff; font-size: 10px; }
+    .app-header, .sample-banner, .tabs, .no-print, .footer, .toast, .pop { display: none !important; }
+    .panel { display: none !important; box-shadow: none; padding: 0; }
+    #panel-table { display: block !important; }
+    .grid-wrap { max-height: none; overflow: visible; border: none; }
+    table.grid { font-size: 8.5px; }
+    table.grid th, table.grid td { min-width: 0; height: 18px; border: 1px solid #bbb; }
+    table.grid .name { min-width: 60px; position: static; }
+    table.grid thead th { position: static; }
+    .print-title { display: block !important; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  .print-title { display: none; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">勤務表<span>メーカー</span><small>care_design_lab ｜ 介護施設の勤務表づくり</small></div>
+  <div class="header-actions">
+    <button class="btn btn-hd" onclick="exportJSON()">データを書き出す</button>
+    <button class="btn btn-hd" onclick="document.getElementById('importFile').click()">データを読み込む</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+    <button class="btn btn-hd" onclick="loadSample(true)">サンプル施設に戻す</button>
+  </div>
+</header>
+<div class="sample-banner">見本版です。入力した内容はこの端末（このブラウザ）の中だけに保存され、外には送られません。</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-p="basic"><span class="num">1</span>基本と勤務の種類</button>
+  <button class="tab" data-p="staff"><span class="num">2</span>職員</button>
+  <button class="tab" data-p="req"><span class="num">3</span>希望休・勤務の指定</button>
+  <button class="tab" data-p="pair"><span class="num">4</span>組み合わせの配慮</button>
+  <button class="tab" data-p="check"><span class="num">5</span>チェック用ルール</button>
+  <button class="tab" data-p="table"><span class="num">6</span>勤務表をつくる</button>
+</nav>
+
+<main class="app-body">
+
+<!-- 1 基本 -->
+<section class="panel active" id="panel-basic">
+  <h2>基本と勤務の種類</h2>
+  <p class="lead">何年何月の勤務表かと、施設で使う勤務の種類、1日に必要な人数を決めます。</p>
+  <div class="row">
+    <label class="field">施設・部署の名前<input type="text" id="facility" style="width:240px" oninput="S.facility=this.value;save()"></label>
+    <label class="field">年<select id="selYear" onchange="changeMonth()"></select></label>
+    <label class="field">月<select id="selMonth" onchange="changeMonth()"></select></label>
+  </div>
+
+  <h3>祝日など「土日と同じ人数」にする日</h3>
+  <p class="lead">土曜・日曜は自動で入ります。祝日や行事の日は、日付を押すと切り替わります。</p>
+  <div class="cal-row" id="calRow"></div>
+
+  <h3>勤務の種類</h3>
+  <p class="lead">記号・名前・時間・色は施設に合わせて変えられます。「夜」「明」「休」「有」は決まりに使うので消せません。</p>
+  <p class="lead">「勤務時間数」は休憩を除いた時間です。常勤換算の計算に使います。夜勤は日付をまたぐので、標準様式1と同じように、夜勤の日（0時まで）と明けの日（0時から）に分けて入れます。</p>
+  <div class="tbl-wrap"><table class="form" id="shiftTbl"></table></div>
+  <div style="margin-top:8px"><button class="btn btn-line btn-mini" onclick="addShift()">＋ 勤務の種類を足す</button></div>
+
+  <h3>1日に必要な人数</h3>
+  <div class="tbl-wrap" style="max-width:520px"><table class="form" id="needTbl"></table></div>
+  <details style="margin-top:10px">
+    <summary style="cursor:pointer;font-size:.84rem;color:var(--forest);font-weight:700">日ごとに人数を変える（入浴日・行事など）</summary>
+    <p class="lead" style="margin-top:6px">空欄の日は上の人数を使います。</p>
+    <div class="tbl-wrap"><table class="form" id="needDayTbl"></table></div>
+  </details>
+
+  <h3>勤務の並びの決まり</h3>
+  <div class="row" style="flex-direction:column;align-items:flex-start;gap:8px">
+    <label class="chk"><input type="checkbox" id="rNight" onchange="S.rules.nightChain=this.checked;save()"> 夜勤の翌日は「明け」にする</label>
+    <label class="chk"><input type="checkbox" id="rAke" onchange="S.rules.restAfterAke=this.checked;save()"> 明けの翌日は「休み」にする</label>
+    <label class="field" style="flex-direction:row;align-items:center;gap:8px">連続して働ける日数の上限（明けも勤務に数えます）<input type="number" id="rConsec" min="2" max="14" onchange="S.rules.maxConsec=+this.value||5;save()"> 日</label>
+  </div>
+  <p class="lead" style="margin-top:12px">入れない並び（例：遅番の翌日に早番）</p>
+  <div id="forbList"></div>
+  <div class="row" style="margin-top:6px;align-items:center">
+    <select id="forbA"></select><span style="font-size:.8rem">の翌日に</span><select id="forbB"></select><span style="font-size:.8rem">は入れない</span>
+    <button class="btn btn-line btn-mini" onclick="addForb()">足す</button>
+  </div>
+</section>
+
+<!-- 2 職員 -->
+<section class="panel" id="panel-staff">
+  <h2>職員</h2>
+  <p class="lead">常勤は「月の公休数」、パートは「月の出勤日数の上限」と「来られる曜日」を入れます。前月末の勤務を入れると、月の初めの明けや連勤もつながります。</p>
+  <div class="tbl-wrap"><table class="form" id="staffTbl"></table></div>
+  <div style="margin-top:10px"><button class="btn btn-primary btn-mini" onclick="addStaff()">＋ 職員を足す</button></div>
+  <div class="note">「立場」の新人・指導役は、新人の勤務に指導役を重ねるためだけに使います。資格は「介護福祉士, 看護師」のように、読点やカンマで区切って書きます。「職種」と「勤務形態」（A 常勤・専従／B 常勤・兼務／C 非常勤・専従／D 非常勤・兼務）は、標準様式1と同じ分け方で、常勤換算の計算に使います。</div>
+</section>
+
+<!-- 3 希望 -->
+<section class="panel" id="panel-req">
+  <h2>希望休・勤務の指定</h2>
+  <p class="lead">マスを押して選びます。ここで入れたものは自動作成でも動かしません（研修日などの勤務の指定も同じです）。</p>
+  <div class="legend" id="reqLegend"></div>
+  <div class="grid-wrap"><table class="grid" id="reqGrid"></table></div>
+</section>
+
+<!-- 4 組み合わせ -->
+<section class="panel" id="panel-pair">
+  <h2>組み合わせの配慮</h2>
+  <p class="lead">同じ勤務に重ねたくない組み合わせ、できれば一緒にしたい組み合わせを入れます。</p>
+  <div class="note">ここは<b>配置の決まり</b>だけを入れる場所です。理由を書く欄はありません。職員の評価や人柄を記録する場所ではないので、「仲が悪い」などの言葉は使わずに決まりだけを残してください。内容はこの端末の中だけに保存されます。</div>
+  <h3>同じ勤務に入れない組み合わせ</h3>
+  <div id="avoidList"></div>
+  <div class="row" style="margin-top:6px;align-items:center">
+    <select id="avA"></select><span style="font-size:.8rem">と</span><select id="avB"></select><span style="font-size:.8rem">を</span><select id="avScope"></select><span style="font-size:.8rem">で重ねない</span>
+    <button class="btn btn-line btn-mini" onclick="addPair('avoid')">足す</button>
+  </div>
+  <h3>できれば一緒にしたい組み合わせ</h3>
+  <p class="lead">守れなくても勤務表は組みます。人数などの決まりが先です。</p>
+  <div id="preferList"></div>
+  <div class="row" style="margin-top:6px;align-items:center">
+    <select id="prA"></select><span style="font-size:.8rem">と</span><select id="prB"></select><span style="font-size:.8rem">を</span><select id="prScope"></select><span style="font-size:.8rem">でなるべく一緒に</span>
+    <button class="btn btn-line btn-mini" onclick="addPair('prefer')">足す</button>
+  </div>
+  <h3>新人と指導役</h3>
+  <label class="chk"><input type="checkbox" id="mentorOn" onchange="S.mentor=this.checked;save()"> 新人が入る勤務には、指導役を1人以上重ねる</label>
+  <p class="lead" style="margin-top:6px">新人・指導役は「2 職員」の「立場」で選びます。</p>
+</section>
+
+<!-- 5 チェック -->
+<section class="panel" id="panel-check">
+  <h2>チェック用ルール</h2>
+  <p class="lead">「この勤務には、この資格の人を何人以上」という確認を入れます。自動作成はこれを守るように組み、守れない日は赤で知らせます。</p>
+  <div class="warn">人員配置基準や加算の要件は、施設の種類・定員・届出の内容で変わり、改定もあります。このアプリは<b>入れたルールどおりに組めているかを確かめる道具</b>で、基準や要件を満たすことを保証するものではありません。勤務表を使う前に、管理者が最新の基準と届出の内容で確かめてください。</div>
+  <div id="qualList"></div>
+  <div class="row" style="margin-top:8px;align-items:center">
+    <select id="qShift"></select><span style="font-size:.8rem">に、資格</span><input type="text" id="qQual" placeholder="介護福祉士" style="width:130px"><span style="font-size:.8rem">を持つ人が</span><input type="number" id="qMin" value="1" min="1" max="20"><span style="font-size:.8rem">人以上</span>
+    <button class="btn btn-line btn-mini" onclick="addQual()">足す</button>
+  </div>
+
+  <h3>配置の確認（標準様式1の考え方）</h3>
+  <p class="lead">勤務表の勤務時間から常勤換算を出して、入れた目安と比べます。計算は「従業者の勤務の体制及び勤務形態一覧表」（標準様式1）と同じ考え方です。</p>
+  <div class="row" style="align-items:flex-end">
+    <label class="field">常勤の人が1週に働く時間<span><input type="number" id="stdWeek" min="1" max="60" step="0.5" onchange="setStd('weekHours',this.value)"> 時間</span></label>
+    <label class="field">利用者の数（前年度の平均）<span><input type="number" id="stdUsers" min="0" max="999" step="0.1" onchange="setStd('users',this.value)"> 人</span></label>
+    <label class="field">看護・介護職員は利用者何人に1人<span><input type="number" id="stdRatio" min="1" max="20" step="0.5" onchange="setStd('ratio',this.value)"> 人に1人</span></label>
+    <label class="field">介護福祉士の割合の目安<span><input type="number" id="stdCw" min="0" max="100" onchange="setStd('cwTarget',this.value)"> ％以上</span></label>
+    <label class="field">常勤職員の割合の目安<span><input type="number" id="stdFull" min="0" max="100" onchange="setStd('fullTarget',this.value)"> ％以上</span></label>
+  </div>
+  <div class="warn">ここに入っている数字は<b>例</b>です。基準の人数や加算の割合は、サービスの種類・届出の区分・改定で変わります。加算の割合は本来<b>前年度（3月を除く）の平均</b>で判断するもので、ここに出るのは<b>この月の勤務表での値（目安）</b>です。兼務の人は、この勤務表に入れた時間をそのまま数えます。</div>
+  <div id="stdWrapCheck"></div>
+</section>
+
+<!-- 6 勤務表 -->
+<section class="panel" id="panel-table">
+  <div class="print-title" id="printTitle"></div>
+  <div class="no-print">
+    <h2>勤務表をつくる</h2>
+    <p class="lead">「自動で組む」を押すと、希望と決まりを守るように1か月分を組みます。組んだあとにマスを押して直せます。直したマスには鍵がかかり、もう一度組んでも動きません。</p>
+    <div class="row" style="align-items:center">
+      <button class="btn btn-amber" id="btnSolve" onclick="runSolve(false)">自動で組む</button>
+      <button class="btn btn-line" onclick="runSolve(true)">鍵も外して全部組み直す</button>
+      <button class="btn btn-line" onclick="exportCSV()">CSVで書き出す</button>
+      <button class="btn btn-line" onclick="exportStdCSV()">標準様式1の形でCSV</button>
+      <button class="btn btn-line" onclick="window.print()">印刷する</button>
+      <button class="btn btn-danger" onclick="clearSchedule()">勤務表を消す</button>
+    </div>
+    <div class="progress" id="prog"><div></div></div>
+    <div class="warn">これは勤務表の<b>案</b>です。人員配置基準・加算の要件・労働時間の決まりを満たしているかは、使う前に必ず人の目で確かめてください。</div>
+  </div>
+  <div class="legend no-print" id="tblLegend"></div>
+  <div class="grid-wrap"><table class="grid" id="schedGrid"></table></div>
+  <div class="no-print">
+    <h3>決まりのチェック</h3>
+    <div class="result-cards" id="resultCards"></div>
+    <div id="vWrap"></div>
+    <h3>配置の確認（常勤換算）</h3>
+    <div id="stdWrapTable"></div>
+  </div>
+</section>
+
+<div class="footer">勤務表メーカー（見本版） ｜ care_design_lab<br>データはこの端末のブラウザに保存されます。ブラウザのデータを消すと消えるので、「データを書き出す」で控えを取ってください。</div>
+</main>
+
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*SOLVER_START*/
+var KinmuSolver = (function () {
+  // 職員ひとりひとりの約束（公休・上限・連勤・並び）は、人数より重くする。
+  // 人が足りない日は、休みを削って埋めずに「足りない」と赤で知らせる。
+  var W = { short: 1000, over: 40, chain: 3000, akeRest: 2000, forb: 1500, consec: 1500, offs: 1500, partMax: 1500,
+            nightMax: 1500, notAllowed: 3000, avoid: 1200, mentor: 700, qual: 700, prefer: -6,
+            fairNight: 10, fairHolOff: 4, fairShift: 2 };
+
+  function daysIn(y, m) { return new Date(y, m, 0).getDate(); }
+
+  function splitQ(s) { return String(s || '').split(/[、,，\s]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  function prepare(st, opts) {
+    opts = opts || {};
+    var D = daysIn(st.year, st.month);
+    var codes = st.shifts.map(function (s) { return s.code; });
+    var C = codes.length;
+    var idx = {}; codes.forEach(function (c, i) { idx[c] = i; });
+    var NIGHT = idx['夜'], AKE = idx['明'], OFF = idx['休'], PAID = idx['有'];
+    var isCover = new Uint8Array(C), isDay = new Uint8Array(C), isWork = new Uint8Array(C), isRestish = new Uint8Array(C);
+    st.shifts.forEach(function (s, i) {
+      if (i === NIGHT) { isCover[i] = 1; isWork[i] = 1; }
+      else if (i === AKE || i === OFF || i === PAID) { }
+      else if (s.work) { isCover[i] = 1; isDay[i] = 1; isWork[i] = 1; }
+      if (i === OFF || i === PAID) isRestish[i] = 1;
+    });
+    var dow = [], isHol = new Uint8Array(D);
+    var hol = st.holidays || [];
+    for (var d = 0; d < D; d++) {
+      dow[d] = new Date(st.year, st.month - 1, d + 1).getDay();
+      isHol[d] = (dow[d] === 0 || dow[d] === 6 || hol.indexOf(d + 1) >= 0) ? 1 : 0;
+    }
+    var need = new Int16Array(D * C);
+    for (var d2 = 0; d2 < D; d2++) {
+      for (var c = 0; c < C; c++) {
+        if (!isCover[c]) continue;
+        var base = (isHol[d2] ? st.need.holiday : st.need.weekday)[codes[c]] || 0;
+        var ov = st.needDay && st.needDay[d2 + 1] && st.needDay[d2 + 1][codes[c]];
+        need[d2 * C + c] = (ov !== undefined && ov !== null && ov !== '') ? +ov : +base;
+      }
+    }
+    var staff = st.staff, n = staff.length;
+    var allowed = new Uint8Array(n * C), fixed = new Int8Array(n * D).fill(-1);
+    var isFull = new Uint8Array(n), canNight = new Uint8Array(n), maxNight = new Int16Array(n), offTarget = new Int16Array(n), maxWork = new Int16Array(n);
+    var prevLast = new Int8Array(n).fill(-1), prevConsec = new Int16Array(n), isNew = new Uint8Array(n), isMentor = new Uint8Array(n);
+    var dayCodes = []; for (var c2 = 0; c2 < C; c2++) if (isDay[c2]) dayCodes.push(c2);
+    var idIndex = {};
+    staff.forEach(function (s, i) {
+      idIndex[s.id] = i;
+      isFull[i] = s.type === 'パート' ? 0 : 1;
+      canNight[i] = s.canNight ? 1 : 0;
+      maxNight[i] = s.canNight ? (+s.maxNight || 0) : 0;
+      offTarget[i] = +s.offs || 0;
+      maxWork[i] = +s.maxWork || 0;
+      isNew[i] = s.role === '新人' ? 1 : 0;
+      isMentor[i] = s.role === '指導役' ? 1 : 0;
+      (s.shifts || []).forEach(function (code) { if (idx[code] !== undefined && isDay[idx[code]]) allowed[i * C + idx[code]] = 1; });
+      if (s.canNight) { allowed[i * C + NIGHT] = 1; allowed[i * C + AKE] = 1; }
+      allowed[i * C + OFF] = 1; allowed[i * C + PAID] = 1;
+      if (s.prevLast && idx[s.prevLast] !== undefined) prevLast[i] = idx[s.prevLast];
+      prevConsec[i] = +s.prevConsec || 0;
+    });
+    var rules = st.rules || {};
+    var nightChain = rules.nightChain !== false, restAfterAke = rules.restAfterAke !== false;
+    var maxConsec = +rules.maxConsec || 5;
+    var forb = new Uint8Array(C * C);
+    (rules.forbidden || []).forEach(function (p) { if (idx[p[0]] !== undefined && idx[p[1]] !== undefined) forb[idx[p[0]] * C + idx[p[1]]] = 1; });
+
+    // 固定：希望・指定
+    var reqFixed = new Uint8Array(n * D);
+    staff.forEach(function (s, i) {
+      var r = (st.requests || {})[s.id] || {};
+      Object.keys(r).forEach(function (k) {
+        var d = +k - 1; if (d < 0 || d >= D) return;
+        if (idx[r[k]] === undefined) return;
+        fixed[i * D + d] = idx[r[k]]; reqFixed[i * D + d] = 1;
+      });
+      // 手で直したマス（鍵）
+      if (!opts.ignoreLocks && st.schedule && st.schedule[s.id] && st.locks && st.locks[s.id]) {
+        for (var d3 = 0; d3 < D; d3++) {
+          if (st.locks[s.id][d3] && fixed[i * D + d3] < 0) {
+            var code = st.schedule[s.id][d3];
+            if (idx[code] !== undefined) fixed[i * D + d3] = idx[code];
+          }
+        }
+      }
+      // パートの来られない曜日 → 休
+      if (s.days && s.days.length && s.days.length < 7) {
+        for (var d4 = 0; d4 < D; d4++) if (s.days.indexOf(dow[d4]) < 0 && fixed[i * D + d4] < 0) fixed[i * D + d4] = OFF;
+      }
+      // 前月からのつながり
+      if (nightChain && prevLast[i] === NIGHT) {
+        if (fixed[i * D] < 0) fixed[i * D] = AKE;
+        if (restAfterAke && D > 1 && fixed[i * D + 1] < 0) fixed[i * D + 1] = OFF;
+      } else if (restAfterAke && prevLast[i] === AKE) {
+        if (fixed[i * D] < 0) fixed[i * D] = OFF;
+      }
+      // 月の中で指定された夜勤のつながり
+      for (var d5 = 0; d5 < D; d5++) {
+        if (fixed[i * D + d5] === NIGHT && nightChain) {
+          if (d5 + 1 < D && fixed[i * D + d5 + 1] < 0) fixed[i * D + d5 + 1] = AKE;
+          if (restAfterAke && d5 + 2 < D && fixed[i * D + d5 + 2] < 0) fixed[i * D + d5 + 2] = OFF;
+        }
+      }
+    });
+
+    var pairs = [];
+    (st.pairs || []).forEach(function (p) {
+      var a = idIndex[p.a], b = idIndex[p.b];
+      if (a === undefined || b === undefined || a === b) return;
+      pairs.push({ a: a, b: b, kind: p.kind, scope: p.scope && idx[p.scope] !== undefined ? idx[p.scope] : -1 });
+    });
+    var quals = [];
+    (st.qualRules || []).forEach(function (r) {
+      if (idx[r.shift] === undefined) return;
+      var has = new Uint8Array(n);
+      staff.forEach(function (s, i) { if (splitQ(s.quals).indexOf(r.qual) >= 0) has[i] = 1; });
+      quals.push({ c: idx[r.shift], qual: r.qual, min: +r.min || 1, has: has });
+    });
+
+    return { st: st, D: D, C: C, n: n, codes: codes, idx: idx, NIGHT: NIGHT, AKE: AKE, OFF: OFF, PAID: PAID,
+      isCover: isCover, isDay: isDay, isWork: isWork, isRestish: isRestish, dow: dow, isHol: isHol, need: need,
+      allowed: allowed, fixed: fixed, reqFixed: reqFixed, isFull: isFull, canNight: canNight, maxNight: maxNight,
+      offTarget: offTarget, maxWork: maxWork, prevLast: prevLast, prevConsec: prevConsec, isNew: isNew, isMentor: isMentor,
+      dayCodes: dayCodes, nightChain: nightChain, restAfterAke: restAfterAke, maxConsec: maxConsec, forb: forb,
+      pairs: pairs, quals: quals, mentor: !!st.mentor,
+      cnt: new Int16Array(C), cntNew: new Int16Array(C), cntMen: new Int16Array(C), qc: new Int16Array(quals.length || 1) };
+  }
+
+  function rnd(k) { return Math.floor(Math.random() * k); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  // 最初の案を作る
+  function construct(ctx) {
+    var D = ctx.D, C = ctx.C, n = ctx.n, g = new Int8Array(n * D);
+    for (var k = 0; k < n * D; k++) g[k] = ctx.fixed[k];
+    var NIGHT = ctx.NIGHT, AKE = ctx.AKE, OFF = ctx.OFF;
+    var nights = new Int16Array(n);
+    for (var i = 0; i < n; i++) for (var d = 0; d < D; d++) if (g[i * D + d] === NIGHT) nights[i]++;
+    function free(i, d) { return d >= D || g[i * D + d] < 0; }
+    // 夜勤を先に置く
+    for (var d1 = 0; d1 < D; d1++) {
+      var have = 0; for (var i1 = 0; i1 < n; i1++) if (g[i1 * D + d1] === NIGHT) have++;
+      var needN = ctx.need[d1 * C + NIGHT];
+      var cand = []; for (var i2 = 0; i2 < n; i2++) cand.push(i2);
+      shuffle(cand);
+      cand.sort(function (a, b) { return (nights[a] / Math.max(1, ctx.maxNight[a])) - (nights[b] / Math.max(1, ctx.maxNight[b])); });
+      for (var q = 0; q < cand.length && have < needN; q++) {
+        var s = cand[q];
+        if (!ctx.canNight[s] || nights[s] >= ctx.maxNight[s]) continue;
+        if (g[s * D + d1] >= 0) continue;
+        if (ctx.nightChain && !free(s, d1 + 1)) continue;
+        if (ctx.nightChain && ctx.restAfterAke && !free(s, d1 + 2)) continue;
+        var prev = d1 > 0 ? g[s * D + d1 - 1] : ctx.prevLast[s];
+        if (prev === NIGHT) continue;
+        g[s * D + d1] = NIGHT; nights[s]++; have++;
+        if (ctx.nightChain && d1 + 1 < D) g[s * D + d1 + 1] = AKE;
+        if (ctx.nightChain && ctx.restAfterAke && d1 + 2 < D) g[s * D + d1 + 2] = OFF;
+      }
+    }
+    // 常勤の公休を置く
+    for (var i3 = 0; i3 < n; i3++) {
+      if (!ctx.isFull[i3]) continue;
+      var offs = 0, frees = [];
+      for (var d3 = 0; d3 < D; d3++) { var c3 = g[i3 * D + d3]; if (c3 === OFF) offs++; else if (c3 < 0) frees.push(d3); }
+      shuffle(frees);
+      // 人が少なくてよい日（土日祝）から先に
+      frees.sort(function (a, b) { return ctx.isHol[b] - ctx.isHol[a]; });
+      for (var f = 0; f < frees.length && offs < ctx.offTarget[i3]; f++) {
+        if (Math.random() < 0.5 || f > frees.length / 2) { g[i3 * D + frees[f]] = OFF; offs++; }
+      }
+      for (var f2 = 0; f2 < frees.length && offs < ctx.offTarget[i3]; f2++) if (g[i3 * D + frees[f2]] < 0) { g[i3 * D + frees[f2]] = OFF; offs++; }
+    }
+    // 残りに日中の勤務を入れる
+    var cnt = new Int16Array(C);
+    for (var d4 = 0; d4 < D; d4++) {
+      cnt.fill(0);
+      for (var i4 = 0; i4 < n; i4++) { var c4 = g[i4 * D + d4]; if (c4 >= 0) cnt[c4]++; }
+      var order = []; for (var i5 = 0; i5 < n; i5++) if (g[i5 * D + d4] < 0) order.push(i5);
+      shuffle(order);
+      order.sort(function (a, b) { return ctx.isFull[b] - ctx.isFull[a]; });
+      var partWorks = {};
+      for (var o = 0; o < order.length; o++) {
+        var s2 = order[o], best = -1, bestDef = -1e9;
+        for (var dc = 0; dc < ctx.dayCodes.length; dc++) {
+          var cc = ctx.dayCodes[dc];
+          if (!ctx.allowed[s2 * C + cc]) continue;
+          var def = ctx.need[d4 * C + cc] - cnt[cc] + Math.random() * 0.1;
+          if (def > bestDef) { bestDef = def; best = cc; }
+        }
+        if (best < 0 || (!ctx.isFull[s2] && bestDef <= 0)) { g[s2 * D + d4] = OFF; continue; }
+        g[s2 * D + d4] = best; cnt[best]++;
+      }
+    }
+    for (var k2 = 0; k2 < n * D; k2++) if (g[k2] < 0) g[k2] = OFF;
+    return g;
+  }
+
+  // 決まりの点数（小さいほどよい）。rec を渡すと守れていない所を集める
+  function evaluate(ctx, g, rec) {
+    var D = ctx.D, C = ctx.C, n = ctx.n, cost = 0;
+    var NIGHT = ctx.NIGHT, AKE = ctx.AKE, OFF = ctx.OFF, PAID = ctx.PAID;
+    var cnt = ctx.cnt, cntNew = ctx.cntNew, cntMen = ctx.cntMen, qc = ctx.qc, quals = ctx.quals, nq = quals.length;
+    // 1日ごと
+    for (var d = 0; d < D; d++) {
+      cnt.fill(0); cntNew.fill(0); cntMen.fill(0); if (nq) qc.fill(0);
+      for (var i = 0; i < n; i++) {
+        var c = g[i * D + d];
+        cnt[c]++;
+        if (ctx.isNew[i]) cntNew[c]++;
+        if (ctx.isMentor[i]) cntMen[c]++;
+        for (var r = 0; r < nq; r++) if (quals[r].c === c && quals[r].has[i]) qc[r]++;
+      }
+      for (var cc = 0; cc < C; cc++) {
+        if (!ctx.isCover[cc]) continue;
+        var diff = cnt[cc] - ctx.need[d * C + cc];
+        if (diff < 0) { cost -= diff * W.short; if (rec) rec('short', 'hard', -1, d, cc, -diff); }
+        else if (diff > 0) { cost += diff * W.over; if (rec) rec('over', 'soft', -1, d, cc, diff); }
+        if (ctx.mentor && cntNew[cc] > 0 && cntMen[cc] === 0) { cost += W.mentor; if (rec) rec('mentor', 'hard', -1, d, cc, cntNew[cc]); }
+      }
+      for (var r2 = 0; r2 < nq; r2++) {
+        if (qc[r2] < quals[r2].min) { cost += (quals[r2].min - qc[r2]) * W.qual; if (rec) rec('qual', 'hard', -1, d, quals[r2].c, r2); }
+      }
+    }
+    // 職員ごと
+    var nightSum = 0, nightN = 0, nightSq = 0, holSum = 0, holSq = 0, holN = 0;
+    var shiftCnt = new Int16Array(C);
+    var shiftSum = new Float64Array(C), shiftSq = new Float64Array(C), shiftN = new Int16Array(C);
+    for (var i2 = 0; i2 < n; i2++) {
+      var consec = ctx.prevConsec[i2], offs = 0, nights = 0, works = 0, holOff = 0;
+      shiftCnt.fill(0);
+      var prev = ctx.prevLast[i2];
+      for (var d2 = 0; d2 < D; d2++) {
+        var c2 = g[i2 * D + d2];
+        if (ctx.nightChain) {
+          if (c2 === AKE && prev !== NIGHT) { cost += W.chain; if (rec) rec('chainAke', 'hard', i2, d2); }
+          if (prev === NIGHT && c2 !== AKE && d2 >= 0) { cost += W.chain; if (rec) rec('chainNight', 'hard', i2, d2); }
+        }
+        if (ctx.restAfterAke && prev === AKE && c2 !== OFF && c2 !== PAID) { cost += W.akeRest; if (rec) rec('akeRest', 'hard', i2, d2); }
+        if (prev >= 0 && ctx.forb[prev * C + c2]) { cost += W.forb; if (rec) rec('forb', 'hard', i2, d2, prev, c2); }
+        if (c2 !== OFF && c2 !== PAID) { consec++; if (consec > ctx.maxConsec) { cost += W.consec; if (rec) rec('consec', 'hard', i2, d2, consec); } }
+        else consec = 0;
+        if (!ctx.allowed[i2 * C + c2]) { cost += W.notAllowed; if (rec) rec('notAllowed', 'hard', i2, d2, c2); }
+        if (c2 === OFF) { offs++; if (ctx.isHol[d2]) holOff++; }
+        if (c2 === NIGHT) nights++;
+        if (ctx.isWork[c2]) works++;
+        shiftCnt[c2]++;
+        prev = c2;
+      }
+      if (ctx.isFull[i2]) {
+        var dv = offs - ctx.offTarget[i2];
+        if (dv !== 0) { cost += Math.abs(dv) * W.offs; if (rec) rec('offs', 'hard', i2, -1, offs, ctx.offTarget[i2]); }
+        holSum += holOff; holSq += holOff * holOff; holN++;
+        for (var cc2 = 0; cc2 < C; cc2++) if (ctx.isDay[cc2] && ctx.allowed[i2 * C + cc2]) { shiftSum[cc2] += shiftCnt[cc2]; shiftSq[cc2] += shiftCnt[cc2] * shiftCnt[cc2]; shiftN[cc2]++; }
+        if (ctx.canNight[i2]) { nightSum += nights; nightSq += nights * nights; nightN++; }
+      } else if (ctx.maxWork[i2] > 0 && works > ctx.maxWork[i2]) {
+        cost += (works - ctx.maxWork[i2]) * W.partMax; if (rec) rec('partMax', 'hard', i2, -1, works, ctx.maxWork[i2]);
+      }
+      if (ctx.canNight[i2] && nights > ctx.maxNight[i2]) { cost += (nights - ctx.maxNight[i2]) * W.nightMax; if (rec) rec('nightMax', 'hard', i2, -1, nights, ctx.maxNight[i2]); }
+    }
+    // 偏りを少し減らす
+    if (nightN > 1) cost += W.fairNight * (nightSq - nightSum * nightSum / nightN);
+    if (holN > 1) cost += W.fairHolOff * (holSq - holSum * holSum / holN);
+    for (var cc3 = 0; cc3 < C; cc3++) if (shiftN[cc3] > 1) cost += W.fairShift * (shiftSq[cc3] - shiftSum[cc3] * shiftSum[cc3] / shiftN[cc3]);
+    // 組み合わせ
+    for (var p = 0; p < ctx.pairs.length; p++) {
+      var pr = ctx.pairs[p];
+      for (var d3 = 0; d3 < D; d3++) {
+        var ca = g[pr.a * D + d3], cb = g[pr.b * D + d3];
+        if (ca === cb && ctx.isCover[ca] && (pr.scope < 0 || pr.scope === ca)) {
+          if (pr.kind === 'avoid') { cost += W.avoid; if (rec) rec('avoid', 'hard', pr.a, d3, pr.b, ca); }
+          else cost += W.prefer;
+        }
+      }
+    }
+    return cost;
+  }
+
+  function isChain(ctx, g, i, d) {
+    var c = g[i * ctx.D + d];
+    if (c === ctx.NIGHT || c === ctx.AKE) return true;
+    if (c === ctx.OFF && ctx.restAfterAke) {
+      var prev = d > 0 ? g[i * ctx.D + d - 1] : ctx.prevLast[i];
+      if (prev === ctx.AKE) return true;
+    }
+    return false;
+  }
+  function movable(ctx, g, i, d) { return ctx.fixed[i * ctx.D + d] < 0 && !isChain(ctx, g, i, d); }
+
+  function makeRunner(ctx, opts) {
+    opts = opts || {};
+    var iters = opts.iters || 250000, T0 = opts.T0 || 300, T1 = opts.T1 || 0.5;
+    var D = ctx.D, C = ctx.C, n = ctx.n;
+    var g = construct(ctx);
+    var cur = evaluate(ctx, g);
+    var best = g.slice(), bestCost = cur;
+    var it = 0;
+    var chIdx = [], chOld = [];
+    function set(k, v) { chIdx.push(k); chOld.push(g[k]); g[k] = v; }
+    function revert() { for (var q = chIdx.length - 1; q >= 0; q--) g[chIdx[q]] = chOld[q]; }
+    var restCodes = []; // 日中の勤務＋休
+    function pickCode(i, not) {
+      var list = [];
+      for (var q = 0; q < ctx.dayCodes.length; q++) { var c = ctx.dayCodes[q]; if (ctx.allowed[i * C + c] && c !== not) list.push(c); }
+      if (ctx.OFF !== not) list.push(ctx.OFF);
+      return list.length ? list[rnd(list.length)] : -1;
+    }
+    function nightCells(i, d) { // 夜勤のかたまりのマス（夜・明・休）
+      var cells = [d];
+      if (ctx.nightChain && d + 1 < D) cells.push(d + 1);
+      if (ctx.nightChain && ctx.restAfterAke && d + 2 < D) cells.push(d + 2);
+      return cells;
+    }
+    function blockSwap(i, j, d) { // i の夜勤のかたまり（d から）を j へ移す
+      if (g[i * D + d] !== ctx.NIGHT || ctx.fixed[i * D + d] >= 0) return false;
+      var cells = nightCells(i, d);
+      for (var q = 1; q < cells.length; q++) { if (ctx.fixed[i * D + cells[q]] >= 0) return false; }
+      if (cells.length > 1 && g[i * D + cells[1]] !== ctx.AKE) return false;
+      if (cells.length > 2 && g[i * D + cells[2]] !== ctx.OFF) return false;
+      if (j === i || !ctx.canNight[j]) return false;
+      for (var q2 = 0; q2 < cells.length; q2++) {
+        if (!movable(ctx, g, j, cells[q2])) return false;
+        if (!ctx.allowed[i * C + g[j * D + cells[q2]]]) return false;
+      }
+      var pj = d > 0 ? g[j * D + d - 1] : ctx.prevLast[j]; if (pj === ctx.NIGHT) return false;
+      var offI = 0; // 入れ替えで i の休みが何日増えるか
+      for (var q3 = 0; q3 < cells.length; q3++) {
+        var x = g[i * D + cells[q3]], y = g[j * D + cells[q3]];
+        offI += (y === ctx.OFF ? 1 : 0) - (x === ctx.OFF ? 1 : 0);
+        set(i * D + cells[q3], y); set(j * D + cells[q3], x);
+      }
+      // 公休の日数がずれたら、別の日に i と j の「勤務⇔休み」を入れ替えて戻す（その日の人数は変わらない）
+      if (offI !== 0 && (ctx.isFull[i] || ctx.isFull[j])) {
+        var need = Math.abs(offI);
+        for (var tr = 0; tr < 40 && need > 0; tr++) {
+          var e = rnd(D); if (e >= d && e < d + cells.length) continue;
+          if (!movable(ctx, g, i, e) || !movable(ctx, g, j, e)) continue;
+          var ce = g[i * D + e], cf = g[j * D + e];
+          if (offI < 0 && !(ce !== ctx.OFF && cf === ctx.OFF)) continue;
+          if (offI > 0 && !(ce === ctx.OFF && cf !== ctx.OFF)) continue;
+          if (!ctx.allowed[i * C + cf] || !ctx.allowed[j * C + ce]) continue;
+          set(i * D + e, cf); set(j * D + e, ce); need--;
+        }
+      }
+      return true;
+    }
+    function propose() {
+      chIdx.length = 0; chOld.length = 0;
+      var m = Math.random(), i, j, d, d2;
+      if (m < 0.33) { // 同じ日の2人を入れ替え
+        d = rnd(D); i = rnd(n); j = rnd(n);
+        if (i === j || !movable(ctx, g, i, d) || !movable(ctx, g, j, d)) return false;
+        var ci = g[i * D + d], cj = g[j * D + d];
+        if (ci === cj || !ctx.allowed[j * C + ci] || !ctx.allowed[i * C + cj]) return false;
+        set(i * D + d, cj); set(j * D + d, ci); return true;
+      } else if (m < 0.53) { // 1マスを変える
+        i = rnd(n); d = rnd(D);
+        if (!movable(ctx, g, i, d)) return false;
+        var nc = pickCode(i, g[i * D + d]); if (nc < 0) return false;
+        set(i * D + d, nc); return true;
+      } else if (m < 0.73) { // 同じ人の2日を入れ替え
+        i = rnd(n); d = rnd(D); d2 = rnd(D);
+        if (d === d2 || !movable(ctx, g, i, d) || !movable(ctx, g, i, d2)) return false;
+        var a = g[i * D + d], b = g[i * D + d2]; if (a === b) return false;
+        set(i * D + d, b); set(i * D + d2, a); return true;
+      } else if (m < 0.83) { // 夜勤のかたまりを別の人へ
+        i = rnd(n); d = rnd(D); j = rnd(n);
+        return blockSwap(i, j, d);
+      } else if (m < 0.88) { // 2人の夜勤の日を取り替える
+        i = rnd(n); d = rnd(D);
+        if (g[i * D + d] !== ctx.NIGHT) return false;
+        j = rnd(n); if (j === i || !ctx.canNight[j]) return false;
+        var ds = []; for (var e3 = 0; e3 < D; e3++) if (g[j * D + e3] === ctx.NIGHT && Math.abs(e3 - d) > 2) ds.push(e3);
+        if (!ds.length) return false;
+        var d3 = ds[rnd(ds.length)];
+        if (!blockSwap(i, j, d)) return false;
+        if (!blockSwap(j, i, d3)) { revert(); chIdx.length = 0; chOld.length = 0; return false; }
+        return true;
+      } else if (m < 0.94) { // 夜勤を新しく置く
+        i = rnd(n); d = rnd(D);
+        if (!ctx.canNight[i]) return false;
+        var cells2 = nightCells(i, d);
+        for (var q4 = 0; q4 < cells2.length; q4++) if (!movable(ctx, g, i, cells2[q4])) return false;
+        var pv = d > 0 ? g[i * D + d - 1] : ctx.prevLast[i]; if (pv === ctx.NIGHT) return false;
+        var offAdd = 0;
+        for (var q5 = 0; q5 < cells2.length; q5++) if (g[i * D + cells2[q5]] === ctx.OFF) offAdd--;
+        set(i * D + cells2[0], ctx.NIGHT);
+        if (cells2.length > 1) set(i * D + cells2[1], ctx.AKE);
+        if (cells2.length > 2) { set(i * D + cells2[2], ctx.OFF); offAdd++; }
+        // 常勤は公休の日数を保つ：増えた分は別の日の休みを勤務に、減った分は勤務を休みに
+        if (ctx.isFull[i] && offAdd !== 0) {
+          for (var tr2 = 0; tr2 < 40 && offAdd !== 0; tr2++) {
+            var e2 = rnd(D); if (e2 >= d && e2 < d + cells2.length) continue;
+            if (!movable(ctx, g, i, e2)) continue;
+            var ce2 = g[i * D + e2];
+            if (offAdd > 0 && ce2 === ctx.OFF) { var nc2 = pickCode(i, ctx.OFF); if (nc2 < 0 || nc2 === ctx.OFF) continue; set(i * D + e2, nc2); offAdd--; }
+            else if (offAdd < 0 && ce2 !== ctx.OFF) { set(i * D + e2, ctx.OFF); offAdd++; }
+          }
+        }
+        return true;
+      } else { // 夜勤を外す
+        i = rnd(n); d = rnd(D);
+        if (g[i * D + d] !== ctx.NIGHT || ctx.fixed[i * D + d] >= 0) return false;
+        var cells3 = nightCells(i, d);
+        if (cells3.length > 1 && (g[i * D + cells3[1]] !== ctx.AKE || ctx.fixed[i * D + cells3[1]] >= 0)) return false;
+        var c1 = pickCode(i, ctx.OFF); if (c1 < 0) c1 = ctx.OFF;
+        set(i * D + d, c1);
+        if (cells3.length > 1) { var c2 = pickCode(i, ctx.OFF); set(i * D + cells3[1], c2 < 0 ? ctx.OFF : c2); }
+        return true;
+      }
+    }
+    function step(k) {
+      var end = Math.min(iters, it + k);
+      for (; it < end; it++) {
+        if (!propose()) continue;
+        var T = T0 * Math.pow(T1 / T0, it / iters);
+        var nc = evaluate(ctx, g);
+        var dlt = nc - cur;
+        if (dlt <= 0 || Math.random() < Math.exp(-dlt / T)) {
+          cur = nc;
+          if (cur < bestCost) { bestCost = cur; best = g.slice(); }
+        } else revert();
+      }
+      return it >= iters;
+    }
+    return { step: step, progress: function () { return it / iters; }, best: function () { return best; }, bestCost: function () { return bestCost; } };
+  }
+
+  // 守れていない所を、人が読める形にまとめる
+  function describe(ctx, g) {
+    var list = [], codes = ctx.codes, st = ctx.st;
+    var cats = { short: 0, mentor: 0, qual: 0, chainAke: 0, chainNight: 0, akeRest: 0, forb: 0, consec: 0, notAllowed: 0, offs: 0, partMax: 0, nightMax: 0, avoid: 0, over: 0 };
+    var badCells = {}, badSum = {}, badNeed = {};
+    var wd = '日月火水木金土';
+    function day(d) { return (st.month) + '/' + (d + 1) + '（' + wd[ctx.dow[d]] + '）'; }
+    function nm(i) { return st.staff[i].name; }
+    function sname(c) { return st.shifts[c].name; }
+    evaluate(ctx, g, function (type, level, i, d, a, b) {
+      cats[type]++;
+      var msg = '';
+      switch (type) {
+        case 'short': msg = day(d) + ' ' + sname(a) + 'が' + b + '人足りません'; badNeed[d + ':' + a] = 'short'; break;
+        case 'over': badNeed[d + ':' + a] = 'over'; return;
+        case 'mentor': msg = day(d) + ' ' + sname(a) + 'に新人がいますが、指導役が入っていません'; badNeed[d + ':' + a] = 'short'; break;
+        case 'qual': var q = ctx.quals[b]; msg = day(d) + ' ' + sname(a) + 'に「' + q.qual + '」の人が' + q.min + '人以上入っていません'; badNeed[d + ':' + a] = 'short'; break;
+        case 'chainAke': msg = nm(i) + ' ' + day(d) + ' 明けの前日が夜勤ではありません'; badCells[i + ':' + d] = 1; break;
+        case 'chainNight': msg = nm(i) + ' ' + day(d) + ' 夜勤の翌日が明けになっていません'; badCells[i + ':' + d] = 1; break;
+        case 'akeRest': msg = nm(i) + ' ' + day(d) + ' 明けの翌日が休みになっていません'; badCells[i + ':' + d] = 1; break;
+        case 'forb': msg = nm(i) + ' ' + day(d) + ' ' + sname(a) + 'の翌日に' + sname(b) + 'が入っています'; badCells[i + ':' + d] = 1; break;
+        case 'consec': msg = nm(i) + ' ' + day(d) + ' 連続' + a + '日目の勤務です（上限' + ctx.maxConsec + '日）'; badCells[i + ':' + d] = 1; break;
+        case 'notAllowed': msg = nm(i) + ' ' + day(d) + ' 「' + sname(a) + '」はこの人のできる勤務に入っていません'; badCells[i + ':' + d] = 1; break;
+        case 'offs': msg = nm(i) + ' 公休が' + a + '日です（決めた日数は' + b + '日）'; badSum[i + ':offs'] = 1; break;
+        case 'partMax': msg = nm(i) + ' 出勤が' + a + '日です（上限' + b + '日）'; badSum[i + ':work'] = 1; break;
+        case 'nightMax': msg = nm(i) + ' 夜勤が' + a + '回です（上限' + b + '回）'; badSum[i + ':night'] = 1; break;
+        case 'avoid': msg = day(d) + ' ' + nm(i) + 'と' + nm(a) + 'が同じ' + sname(b) + 'に入っています'; badCells[i + ':' + d] = 1; badCells[a + ':' + d] = 1; break;
+      }
+      list.push({ level: level, type: type, msg: msg });
+    });
+    // できれば一緒に：何日一緒になれたか
+    var prefers = ctx.pairs.filter(function (p) { return p.kind === 'prefer'; }).map(function (p) {
+      var both = 0, same = 0;
+      for (var d = 0; d < ctx.D; d++) {
+        var ca = g[p.a * ctx.D + d], cb = g[p.b * ctx.D + d];
+        if (ctx.isCover[ca] && ctx.isCover[cb]) { both++; if (ca === cb && (p.scope < 0 || p.scope === ca)) same++; }
+      }
+      return { a: nm(p.a), b: nm(p.b), same: same, both: both };
+    });
+    return { list: list, cats: cats, badCells: badCells, badSum: badSum, badNeed: badNeed, prefers: prefers, cost: evaluate(ctx, g) };
+  }
+
+  function toCodes(ctx, g) {
+    var out = {};
+    ctx.st.staff.forEach(function (s, i) { var row = []; for (var d = 0; d < ctx.D; d++) row.push(ctx.codes[g[i * ctx.D + d]]); out[s.id] = row; });
+    return out;
+  }
+  function fromCodes(ctx, sched) {
+    var g = new Int8Array(ctx.n * ctx.D);
+    ctx.st.staff.forEach(function (s, i) {
+      for (var d = 0; d < ctx.D; d++) {
+        var c = sched && sched[s.id] ? ctx.idx[sched[s.id][d]] : undefined;
+        g[i * ctx.D + d] = c === undefined ? ctx.OFF : c;
+      }
+    });
+    return g;
+  }
+
+  return { prepare: prepare, construct: construct, evaluate: evaluate, makeRunner: makeRunner, describe: describe, toCodes: toCodes, fromCodes: fromCodes, daysIn: daysIn, splitQ: splitQ, W: W };
+})();
+if (typeof module !== 'undefined') module.exports = KinmuSolver;
+/*SOLVER_END*/
+</script>
+
+<script>
+/* ===== サンプル施設 ===== */
+function sampleState() {
+  var now = new Date();
+  var y = now.getFullYear(), m = now.getMonth() + 2;
+  if (m > 12) { m = 1; y++; }
+  var shifts = [
+    { code: '早', name: '早番', time: '7:00-16:00', hours: 8, work: true, color: '#f6d7a7' },
+    { code: '日', name: '日勤', time: '9:00-18:00', hours: 8, work: true, color: '#cfe5d8' },
+    { code: '遅', name: '遅番', time: '11:00-20:00', hours: 8, work: true, color: '#d6dcf0' },
+    { code: '夜', name: '夜勤', time: '16:30-翌9:30', hours: 6.5, work: true, color: '#3d4f7a' },
+    { code: '明', name: '明け', time: '〜9:30', hours: 8.5, work: false, color: '#b9c2db' },
+    { code: '休', name: '公休', time: '', hours: 0, work: false, color: '#ffffff' },
+    { code: '有', name: '有休', time: '', hours: 0, work: false, color: '#fbe3e0' }
+  ];
+  function st(id, name, o) {
+    return Object.assign({ id: id, name: name, type: '常勤', canNight: true, maxNight: 5, offs: 9, maxWork: 0, days: [0,1,2,3,4,5,6],
+      shifts: ['早', '日', '遅'], quals: '', role: '', prevLast: '', prevConsec: 0 }, o || {});
+  }
+  var staff = [
+    st('s1', '青木', { quals: '介護福祉士', role: '指導役', prevLast: '夜', prevConsec: 2 }),
+    st('s2', '石井', { quals: '介護福祉士' }),
+    st('s3', '上田', { quals: '介護福祉士', role: '指導役' }),
+    st('s4', '小川', { quals: '初任者研修' }),
+    st('s5', '加藤', { quals: '介護福祉士' }),
+    st('s6', '木村', { quals: '実務者研修', prevLast: '遅', prevConsec: 4 }),
+    st('s7', '小林', { quals: '介護福祉士', role: '指導役', prevLast: '明', prevConsec: 3 }),
+    st('s8', '斉藤', { quals: '介護福祉士' }),
+    st('s9', '中島', { quals: '実務者研修' }),
+    st('s10', '西田', { quals: '初任者研修' }),
+    st('s11', '清水', { canNight: false, maxNight: 0, quals: '看護師', role: '指導役', job: '看護職員' }),
+    st('s12', '森', { canNight: false, maxNight: 0, quals: '', role: '新人' }),
+    st('s13', '中村', { type: 'パート', canNight: false, maxNight: 0, offs: 0, maxWork: 15, days: [1,2,3,4,5], shifts: ['早', '日'] }),
+    st('s14', '野口', { type: 'パート', canNight: false, maxNight: 0, offs: 0, maxWork: 12, days: [1,3,5,6], shifts: ['日', '遅'] }),
+    st('s15', '藤井', { type: 'パート', canNight: true, maxNight: 8, offs: 0, maxWork: 8, shifts: [], quals: '介護福祉士' }),
+    st('s16', '星野', { type: 'パート', canNight: true, maxNight: 8, offs: 0, maxWork: 8, shifts: [], quals: '初任者研修' })
+  ];
+  var requests = {
+    s1: { 9: '休', 10: '休' },
+    s2: { 1: '休', 2: '休' },
+    s3: { 15: '有' },
+    s4: { 20: '休', 21: '休' },
+    s5: { 31: '休' },
+    s12: { 6: '日', 13: '日' },
+    s15: { 5: '夜' },
+    s9: { 24: '休', 25: '休' }
+  };
+  var holidays = [];
+  if (m === 1) holidays = [1, 2, 3].concat([secondMonday(y, 1)]);
+  return {
+    version: 1, facility: 'サンプル施設（入所・2フロア）', year: y, month: m, holidays: holidays,
+    shifts: shifts,
+    need: { weekday: { '早': 2, '日': 2, '遅': 2, '夜': 2 }, holiday: { '早': 2, '日': 1, '遅': 2, '夜': 2 } },
+    needDay: {},
+    rules: { nightChain: true, restAfterAke: true, maxConsec: 5, forbidden: [['遅', '早']] },
+    staff: staff, requests: requests,
+    pairs: [ { a: 's2', b: 's5', kind: 'avoid', scope: '夜' }, { a: 's3', b: 's12', kind: 'prefer', scope: '' } ],
+    mentor: true,
+    qualRules: [ { shift: '夜', qual: '介護福祉士', min: 1 } ],
+    std: { weekHours: 40, users: 36, ratio: 3, jobs: ['介護職員', '看護職員'], cwTarget: 50, fullTarget: 75 },
+    schedule: null, locks: {}
+  };
+}
+function secondMonday(y, m) { var d = 1; var c = 0; for (; d <= 14; d++) { if (new Date(y, m - 1, d).getDay() === 1) { c++; if (c === 2) return d; } } return 0; }
+
+/* ===== 状態と保存 ===== */
+var KEY = 'kinmuhyo_v1';
+var S = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('保存できませんでした（端末の空きを確かめてください）'); } }
+function load() {
+  try { var t = localStorage.getItem(KEY); if (t) { S = migrate(JSON.parse(t)); return; } } catch (e) {}
+  S = migrate(sampleState());
+}
+// 古いデータにも、勤務時間数・職種・勤務形態・配置の確認の設定を足す
+var JOBS = ['介護職員', '看護職員', '生活相談員', '機能訓練指導員', 'その他'];
+var FORMS = { A: '常勤・専従', B: '常勤・兼務', C: '非常勤・専従', D: '非常勤・兼務' };
+function migrate(o) {
+  var defH = { '夜': 6.5, '明': 8.5, '休': 0, '有': 0 };
+  (o.shifts || []).forEach(function (x) { if (typeof x.hours !== 'number') x.hours = defH[x.code] !== undefined ? defH[x.code] : (x.work ? 8 : 0); });
+  (o.staff || []).forEach(function (x) { if (!x.job) x.job = '介護職員'; if (!x.form) x.form = x.type === 'パート' ? 'C' : 'A'; });
+  if (!o.std) o.std = { weekHours: 40, users: 0, ratio: 3, jobs: ['介護職員', '看護職員'], cwTarget: 50, fullTarget: 75 };
+  return o;
+}
+function loadSample(ask) {
+  if (ask && !confirm('いま入っている内容を消して、サンプル施設に戻しますか？\n（残したいときは先に「データを書き出す」で控えを取ってください）')) return;
+  S = migrate(sampleState()); save(); renderAll(); toast('サンプル施設を読み込みました');
+}
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2400); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+var WD = '日月火水木金土';
+function D() { return KinmuSolver.daysIn(S.year, S.month); }
+function dowOf(d) { return new Date(S.year, S.month - 1, d).getDay(); }
+function isHolDay(d) { var w = dowOf(d); return w === 0 || w === 6 || (S.holidays || []).indexOf(d) >= 0; }
+function shiftBy(code) { for (var i = 0; i < S.shifts.length; i++) if (S.shifts[i].code === code) return S.shifts[i]; return null; }
+function textColor(hex) { var h = (hex || '#fff').replace('#', ''); if (h.length === 3) h = h.split('').map(function (x) { return x + x; }).join(''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (r * 0.299 + g * 0.587 + b * 0.114) < 140 ? '#fff' : '#1c2420'; }
+function cellStyle(code) { var s = shiftBy(code); if (!s) return ''; return 'background:' + s.color + ';color:' + textColor(s.color); }
+var RESERVED = ['夜', '明', '休', '有'];
+function workShifts() { return S.shifts.filter(function (s) { return s.work; }); }
+function dayShifts() { return S.shifts.filter(function (s) { return s.work && s.code !== '夜'; }); }
+
+/* ===== タブ ===== */
+document.getElementById('tabs').addEventListener('click', function (e) {
+  var b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b); });
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + b.dataset.p); });
+  hidePop();
+  renderPanel(b.dataset.p);
+});
+function renderPanel(p) { ({ basic: renderBasic, staff: renderStaff, req: renderReq, pair: renderPair, check: renderCheck, table: renderTable })[p](); }
+function renderAll() { renderBasic(); renderStaff(); renderReq(); renderPair(); renderCheck(); renderTable(); }
+
+/* ===== 1 基本 ===== */
+function renderBasic() {
+  document.getElementById('facility').value = S.facility || '';
+  var sy = document.getElementById('selYear'), sm = document.getElementById('selMonth');
+  var y0 = new Date().getFullYear();
+  sy.innerHTML = ''; for (var y = y0 - 1; y <= y0 + 2; y++) sy.innerHTML += '<option' + (y === S.year ? ' selected' : '') + '>' + y + '</option>';
+  sm.innerHTML = ''; for (var m = 1; m <= 12; m++) sm.innerHTML += '<option' + (m === S.month ? ' selected' : '') + '>' + m + '</option>';
+  var cal = '';
+  for (var d = 1; d <= D(); d++) cal += '<div class="cal-day' + (isHolDay(d) ? ' hol' : '') + '" onclick="toggleHol(' + d + ')">' + d + '<br>' + WD[dowOf(d)] + '</div>';
+  document.getElementById('calRow').innerHTML = cal;
+  // 勤務の種類
+  var h = '<tr><th>記号</th><th>名前</th><th>時間</th><th>勤務時間数</th><th>色</th><th>勤務に数える</th><th></th></tr>';
+  S.shifts.forEach(function (s, i) {
+    var res = RESERVED.indexOf(s.code) >= 0;
+    h += '<tr><td>' + (res ? '<b style="display:inline-block;width:46px;text-align:center;padding:4px;border-radius:5px;' + cellStyle(s.code) + '">' + esc(s.code) + '</b>' :
+      '<input type="text" maxlength="2" style="width:46px" value="' + esc(s.code) + '" onchange="renameShift(' + i + ',this.value)">') + '</td>' +
+      '<td><input type="text" style="width:96px" value="' + esc(s.name) + '" onchange="S.shifts[' + i + '].name=this.value;save()"></td>' +
+      '<td><input type="text" style="width:120px" value="' + esc(s.time) + '" onchange="S.shifts[' + i + '].time=this.value;save()"></td>' +
+      '<td>' + (s.code === '休' ? '0' : '<input type="number" min="0" max="24" step="0.25" style="width:60px" value="' + (s.hours || 0) + '" onchange="S.shifts[' + i + '].hours=Math.max(0,+this.value||0);save()"> 時間') + '</td>' +
+      '<td><input type="color" value="' + esc(s.color) + '" onchange="S.shifts[' + i + '].color=this.value;save();renderBasic()"></td>' +
+      '<td>' + (res ? (s.code === '夜' ? 'はい（夜勤）' : 'いいえ') : 'はい（日中）') + '</td>' +
+      '<td>' + (res ? '' : '<button class="btn btn-danger btn-mini" onclick="delShift(' + i + ')">消す</button>') + '</td></tr>';
+  });
+  document.getElementById('shiftTbl').innerHTML = h;
+  // 人数
+  var nh = '<tr><th>勤務</th><th>平日</th><th>土日・祝日など</th></tr>';
+  workShifts().forEach(function (s) {
+    nh += '<tr><td><b style="padding:2px 8px;border-radius:4px;' + cellStyle(s.code) + '">' + esc(s.code) + '</b> ' + esc(s.name) + '</td>' +
+      '<td><input type="number" min="0" max="50" value="' + (S.need.weekday[s.code] || 0) + '" onchange="S.need.weekday[\'' + s.code + '\']=+this.value;save()"> 人</td>' +
+      '<td><input type="number" min="0" max="50" value="' + (S.need.holiday[s.code] || 0) + '" onchange="S.need.holiday[\'' + s.code + '\']=+this.value;save()"> 人</td></tr>';
+  });
+  document.getElementById('needTbl').innerHTML = nh;
+  var dh = '<tr><th>勤務</th>';
+  for (var d2 = 1; d2 <= D(); d2++) dh += '<th style="text-align:center' + (isHolDay(d2) ? ';color:var(--coral)' : '') + '">' + d2 + '<br>' + WD[dowOf(d2)] + '</th>';
+  dh += '</tr>';
+  workShifts().forEach(function (s) {
+    dh += '<tr><td>' + esc(s.name) + '</td>';
+    for (var d3 = 1; d3 <= D(); d3++) {
+      var v = S.needDay && S.needDay[d3] && S.needDay[d3][s.code];
+      dh += '<td style="padding:2px"><input type="number" min="0" max="50" style="width:40px" placeholder="' + ((isHolDay(d3) ? S.need.holiday : S.need.weekday)[s.code] || 0) + '" value="' + (v === undefined || v === null ? '' : v) + '" onchange="setNeedDay(' + d3 + ',\'' + s.code + '\',this.value)"></td>';
+    }
+    dh += '</tr>';
+  });
+  document.getElementById('needDayTbl').innerHTML = dh;
+  document.getElementById('rNight').checked = S.rules.nightChain !== false;
+  document.getElementById('rAke').checked = S.rules.restAfterAke !== false;
+  document.getElementById('rConsec').value = S.rules.maxConsec || 5;
+  var fl = '';
+  (S.rules.forbidden || []).forEach(function (p, i) {
+    fl += '<div style="font-size:.84rem;margin:3px 0">' + esc((shiftBy(p[0]) || {}).name || p[0]) + ' の翌日に ' + esc((shiftBy(p[1]) || {}).name || p[1]) + ' は入れない <button class="btn btn-line btn-mini" onclick="S.rules.forbidden.splice(' + i + ',1);save();renderBasic()">外す</button></div>';
+  });
+  document.getElementById('forbList').innerHTML = fl || '<div class="lead">まだありません</div>';
+  var opts = S.shifts.map(function (s) { return '<option value="' + esc(s.code) + '">' + esc(s.name) + '</option>'; }).join('');
+  document.getElementById('forbA').innerHTML = opts; document.getElementById('forbB').innerHTML = opts;
+}
+function changeMonth() {
+  var y = +document.getElementById('selYear').value, m = +document.getElementById('selMonth').value;
+  if (y === S.year && m === S.month) return;
+  if (S.schedule && !confirm('月を変えると、いまの勤務表・希望・祝日の印は消えます。よろしいですか？')) { renderBasic(); return; }
+  S.year = y; S.month = m; S.holidays = []; S.needDay = {}; S.requests = {}; S.schedule = null; S.locks = {};
+  save(); renderBasic(); toast(y + '年' + m + '月にしました');
+}
+function toggleHol(d) { S.holidays = S.holidays || []; var k = S.holidays.indexOf(d); var w = dowOf(d); if (w === 0 || w === 6) { toast('土日は自動で土日の人数になります'); return; } if (k >= 0) S.holidays.splice(k, 1); else S.holidays.push(d); save(); renderBasic(); }
+function setNeedDay(d, code, v) { S.needDay = S.needDay || {}; S.needDay[d] = S.needDay[d] || {}; if (v === '') delete S.needDay[d][code]; else S.needDay[d][code] = +v; save(); }
+function addShift() {
+  var used = S.shifts.map(function (s) { return s.code; }); var cands = ['A', 'B', 'C', '短', '入', '中'];
+  var code = cands.filter(function (c) { return used.indexOf(c) < 0; })[0] || ('X' + S.shifts.length);
+  S.shifts.splice(S.shifts.length - 4, 0, { code: code, name: '新しい勤務', time: '', hours: 8, work: true, color: '#e8e0f0' });
+  S.need.weekday[code] = 0; S.need.holiday[code] = 0; save(); renderBasic();
+}
+function renameShift(i, v) {
+  v = (v || '').trim(); var old = S.shifts[i].code;
+  if (!v || RESERVED.indexOf(v) >= 0 || S.shifts.some(function (s, k) { return k !== i && s.code === v; })) { toast('その記号は使えません'); renderBasic(); return; }
+  S.shifts[i].code = v;
+  [S.need.weekday, S.need.holiday].forEach(function (o) { o[v] = o[old]; delete o[old]; });
+  S.staff.forEach(function (s) { s.shifts = (s.shifts || []).map(function (c) { return c === old ? v : c; }); });
+  S.schedule = null; save(); renderBasic();
+}
+function delShift(i) {
+  var code = S.shifts[i].code;
+  if (!confirm('「' + S.shifts[i].name + '」を消しますか？この勤務が入った勤務表と希望も消えます。')) return;
+  S.shifts.splice(i, 1);
+  S.staff.forEach(function (s) { s.shifts = (s.shifts || []).filter(function (c) { return c !== code; }); var r = (S.requests || {})[s.id]; if (r) Object.keys(r).forEach(function (k) { if (r[k] === code) delete r[k]; }); });
+  S.rules.forbidden = (S.rules.forbidden || []).filter(function (p) { return p[0] !== code && p[1] !== code; });
+  S.qualRules = (S.qualRules || []).filter(function (q) { return q.shift !== code; });
+  S.schedule = null; save(); renderBasic();
+}
+function addForb() { var a = document.getElementById('forbA').value, b = document.getElementById('forbB').value; S.rules.forbidden = S.rules.forbidden || []; S.rules.forbidden.push([a, b]); save(); renderBasic(); }
+
+/* ===== 2 職員 ===== */
+function renderStaff() {
+  var ds = dayShifts();
+  var h = '<tr><th></th><th>名前</th><th>働き方</th><th>職種</th><th>勤務形態</th><th>夜勤</th><th>夜勤の上限</th><th>公休数／出勤の上限</th><th>来られる曜日</th><th>できる日中の勤務</th><th>資格</th><th>立場</th><th>前月末の勤務</th><th>前月末の連勤</th><th></th></tr>';
+  S.staff.forEach(function (s, i) {
+    var dw = '<span class="dow-toggle">';
+    for (var w = 0; w < 7; w++) { var on = (s.days || []).indexOf(w) >= 0; dw += '<label class="' + (on ? 'on' : '') + '" onclick="toggleDay(' + i + ',' + w + ')">' + WD[w] + '</label>'; }
+    dw += '</span>';
+    var sh = ds.map(function (x) { return '<label class="chk"><input type="checkbox"' + ((s.shifts || []).indexOf(x.code) >= 0 ? ' checked' : '') + ' onchange="toggleStaffShift(' + i + ',\'' + x.code + '\',this.checked)">' + esc(x.code) + '</label>'; }).join('');
+    var prevOpts = '<option value="">－</option>' + S.shifts.map(function (x) { return '<option' + (s.prevLast === x.code ? ' selected' : '') + ' value="' + esc(x.code) + '">' + esc(x.name) + '</option>'; }).join('');
+    var full = s.type !== 'パート';
+    h += '<tr>' +
+      '<td><button class="btn btn-line btn-mini" title="上へ" onclick="moveStaff(' + i + ',-1)">↑</button></td>' +
+      '<td><input type="text" style="width:90px" value="' + esc(s.name) + '" onchange="S.staff[' + i + '].name=this.value;save()"></td>' +
+      '<td><select onchange="setType(' + i + ',this.value)"><option' + (full ? ' selected' : '') + '>常勤</option><option' + (!full ? ' selected' : '') + '>パート</option></select></td>' +
+      '<td><select onchange="S.staff[' + i + '].job=this.value;save()">' + JOBS.map(function (j) { return '<option' + (s.job === j ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select></td>' +
+      '<td><select onchange="S.staff[' + i + '].form=this.value;save()">' + Object.keys(FORMS).map(function (k) { return '<option value="' + k + '"' + (s.form === k ? ' selected' : '') + '>' + k + ' ' + FORMS[k] + '</option>'; }).join('') + '</select></td>' +
+      '<td><label class="chk"><input type="checkbox"' + (s.canNight ? ' checked' : '') + ' onchange="S.staff[' + i + '].canNight=this.checked;if(this.checked&&!S.staff[' + i + '].maxNight)S.staff[' + i + '].maxNight=4;save();renderStaff()">入る</label></td>' +
+      '<td>' + (s.canNight ? '<input type="number" min="0" max="16" value="' + (s.maxNight || 0) + '" onchange="S.staff[' + i + '].maxNight=+this.value;save()"> 回' : '－') + '</td>' +
+      '<td>' + (full ? '公休 <input type="number" min="0" max="20" value="' + (s.offs || 0) + '" onchange="S.staff[' + i + '].offs=+this.value;save()"> 日' :
+                       '出勤 <input type="number" min="0" max="31" value="' + (s.maxWork || 0) + '" onchange="S.staff[' + i + '].maxWork=+this.value;save()"> 日まで') + '</td>' +
+      '<td>' + dw + '</td>' +
+      '<td>' + (sh || '－') + '</td>' +
+      '<td><input type="text" style="width:120px" value="' + esc(s.quals) + '" onchange="S.staff[' + i + '].quals=this.value;save()"></td>' +
+      '<td><select onchange="S.staff[' + i + '].role=this.value;save()"><option value=""' + (!s.role ? ' selected' : '') + '>－</option><option' + (s.role === '新人' ? ' selected' : '') + '>新人</option><option' + (s.role === '指導役' ? ' selected' : '') + '>指導役</option></select></td>' +
+      '<td><select onchange="S.staff[' + i + '].prevLast=this.value;save()">' + prevOpts + '</select></td>' +
+      '<td><input type="number" min="0" max="14" value="' + (s.prevConsec || 0) + '" onchange="S.staff[' + i + '].prevConsec=+this.value;save()"> 日</td>' +
+      '<td><button class="btn btn-danger btn-mini" onclick="delStaff(' + i + ')">消す</button></td></tr>';
+  });
+  document.getElementById('staffTbl').innerHTML = h;
+}
+function setType(i, v) { var s = S.staff[i]; s.type = v; if (v === 'パート') { s.offs = 0; s.maxWork = s.maxWork || 12; if (s.form === 'A' || s.form === 'B') s.form = 'C'; } else { s.offs = s.offs || 9; if (s.form === 'C' || s.form === 'D') s.form = 'A'; } save(); renderStaff(); }
+function toggleDay(i, w) { var a = S.staff[i].days = S.staff[i].days || []; var k = a.indexOf(w); if (k >= 0) a.splice(k, 1); else a.push(w); a.sort(); save(); renderStaff(); }
+function toggleStaffShift(i, code, on) { var a = S.staff[i].shifts = S.staff[i].shifts || []; var k = a.indexOf(code); if (on && k < 0) a.push(code); if (!on && k >= 0) a.splice(k, 1); save(); }
+function moveStaff(i, dlt) { var j = i + dlt; if (j < 0 || j >= S.staff.length) return; var t = S.staff[i]; S.staff[i] = S.staff[j]; S.staff[j] = t; save(); renderStaff(); }
+function addStaff() { S.staff.push({ id: uid(), name: '新しい職員', type: '常勤', job: '介護職員', form: 'A', canNight: false, maxNight: 0, offs: 9, maxWork: 0, days: [0,1,2,3,4,5,6], shifts: dayShifts().map(function (s) { return s.code; }), quals: '', role: '', prevLast: '', prevConsec: 0 }); save(); renderStaff(); }
+function delStaff(i) {
+  var s = S.staff[i]; if (!confirm(s.name + 'さんを消しますか？希望と組み合わせの決まりも一緒に消えます。')) return;
+  S.staff.splice(i, 1); if (S.requests) delete S.requests[s.id];
+  S.pairs = (S.pairs || []).filter(function (p) { return p.a !== s.id && p.b !== s.id; });
+  if (S.schedule) delete S.schedule[s.id]; if (S.locks) delete S.locks[s.id];
+  save(); renderStaff();
+}
+
+/* ===== 3 希望 ===== */
+function renderReq() {
+  var leg = '<span style="background:#fff">空：おまかせ</span>' + S.shifts.map(function (s) { return '<span style="' + cellStyle(s.code) + '">' + esc(s.code) + '：' + esc(s.name) + '</span>'; }).join('');
+  document.getElementById('reqLegend').innerHTML = leg;
+  var h = '<thead><tr><th class="name">職員</th>';
+  for (var d = 1; d <= D(); d++) h += '<th class="' + (isHolDay(d) ? 'hol' : '') + '">' + d + '<br>' + WD[dowOf(d)] + '</th>';
+  h += '<th>件数</th></tr></thead><tbody>';
+  S.staff.forEach(function (s) {
+    var r = (S.requests || {})[s.id] || {}, c = 0;
+    h += '<tr><td class="name">' + esc(s.name) + '</td>';
+    for (var d2 = 1; d2 <= D(); d2++) {
+      var v = r[d2]; if (v) c++;
+      h += '<td class="cell" style="' + (v ? cellStyle(v) : '') + '" onclick="openPop(event,\'req\',\'' + s.id + '\',' + d2 + ')">' + (v ? esc(v) : '') + '</td>';
+    }
+    h += '<td class="sum">' + c + '</td></tr>';
+  });
+  h += '</tbody>';
+  document.getElementById('reqGrid').innerHTML = h;
+}
+
+/* ===== 4 組み合わせ ===== */
+function nameOf(id) { var s = S.staff.filter(function (x) { return x.id === id; })[0]; return s ? s.name : '（消えた職員）'; }
+function scopeName(sc) { return sc ? (((shiftBy(sc) || {}).name) || sc) + 'だけ' : 'すべての勤務'; }
+function renderPair() {
+  var so = S.staff.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name) + '</option>'; }).join('');
+  var sc = '<option value="">すべての勤務</option>' + workShifts().map(function (s) { return '<option value="' + esc(s.code) + '">' + esc(s.name) + 'だけ</option>'; }).join('');
+  ['avA', 'avB', 'prA', 'prB'].forEach(function (id) { document.getElementById(id).innerHTML = so; });
+  document.getElementById('avScope').innerHTML = sc; document.getElementById('prScope').innerHTML = sc;
+  ['avoid', 'prefer'].forEach(function (kind) {
+    var h = '';
+    (S.pairs || []).forEach(function (p, i) {
+      if (p.kind !== kind) return;
+      h += '<div style="font-size:.84rem;margin:3px 0">' + esc(nameOf(p.a)) + ' と ' + esc(nameOf(p.b)) + '（' + esc(scopeName(p.scope)) + '） <button class="btn btn-line btn-mini" onclick="S.pairs.splice(' + i + ',1);save();renderPair()">外す</button></div>';
+    });
+    document.getElementById(kind === 'avoid' ? 'avoidList' : 'preferList').innerHTML = h || '<div class="lead">まだありません</div>';
+  });
+  document.getElementById('mentorOn').checked = !!S.mentor;
+}
+function addPair(kind) {
+  var a = document.getElementById(kind === 'avoid' ? 'avA' : 'prA').value, b = document.getElementById(kind === 'avoid' ? 'avB' : 'prB').value;
+  var sc = document.getElementById(kind === 'avoid' ? 'avScope' : 'prScope').value;
+  if (a === b) { toast('別の2人を選んでください'); return; }
+  S.pairs = S.pairs || []; S.pairs.push({ a: a, b: b, kind: kind, scope: sc }); save(); renderPair();
+}
+
+/* ===== 5 チェック ===== */
+function renderCheck() {
+  document.getElementById('qShift').innerHTML = workShifts().map(function (s) { return '<option value="' + esc(s.code) + '">' + esc(s.name) + '</option>'; }).join('');
+  var h = '';
+  (S.qualRules || []).forEach(function (q, i) {
+    h += '<div style="font-size:.86rem;margin:4px 0">' + esc((shiftBy(q.shift) || {}).name || q.shift) + 'に「' + esc(q.qual) + '」を持つ人が ' + q.min + ' 人以上 <button class="btn btn-line btn-mini" onclick="S.qualRules.splice(' + i + ',1);save();renderCheck()">外す</button></div>';
+  });
+  document.getElementById('qualList').innerHTML = h || '<div class="lead">まだありません</div>';
+  var sd = S.std;
+  document.getElementById('stdWeek').value = sd.weekHours; document.getElementById('stdUsers').value = sd.users;
+  document.getElementById('stdRatio').value = sd.ratio; document.getElementById('stdCw').value = sd.cwTarget; document.getElementById('stdFull').value = sd.fullTarget;
+  document.getElementById('stdWrapCheck').innerHTML = stdHtml(stdCalc());
+}
+function setStd(k, v) { S.std[k] = Math.max(0, +v || 0); save(); renderCheck(); }
+
+/* ===== 常勤換算と配置の確認（標準様式1の考え方） ===== */
+function floor1(x) { return Math.floor(x * 10 + 1e-9) / 10; }
+function stdCalc() {
+  if (!S.schedule) return null;
+  var n = D(), sd = S.std, wk = +sd.weekHours || 40;
+  var monthStd = wk * n / 7;           // 暦月で数えるときの、常勤の人の月の勤務時間
+  var people = S.staff.map(function (s) {
+    var row = S.schedule[s.id] || [], hrs = 0;
+    for (var d = 0; d < n; d++) { var sh = shiftBy(row[d]); if (sh) hrs += +sh.hours || 0; }
+    var fte = s.form === 'A' ? 1 : hrs / monthStd;   // 常勤・専従は1人と数える
+    return { s: s, hours: hrs, fte: fte, cw: KinmuSolver.splitQ(s.quals).indexOf('介護福祉士') >= 0, full: s.form === 'A' || s.form === 'B' };
+  });
+  var jobs = {};
+  people.forEach(function (p) {
+    var j = jobs[p.s.job] = jobs[p.s.job] || { job: p.s.job, a: 0, otherHours: 0, fte: 0 };
+    if (p.s.form === 'A') j.a++; else j.otherHours += p.hours;
+  });
+  Object.keys(jobs).forEach(function (k) { var j = jobs[k]; j.fte = floor1(j.a + j.otherHours / monthStd); });
+  var careFte = 0; (sd.jobs || []).forEach(function (k) { if (jobs[k]) careFte += jobs[k].fte; });
+  careFte = floor1(careFte);
+  var needFte = sd.users > 0 && sd.ratio > 0 ? Math.ceil(sd.users / sd.ratio - 1e-9) : 0;
+  var kaigo = people.filter(function (p) { return p.s.job === '介護職員'; });
+  var kAll = 0, kCw = 0, kFull = 0;
+  kaigo.forEach(function (p) { kAll += p.fte; if (p.cw) kCw += p.fte; if (p.full) kFull += p.fte; });
+  return { monthStd: monthStd, people: people, jobs: jobs, careFte: careFte, needFte: needFte,
+    cwPct: kAll ? kCw / kAll * 100 : 0, fullPct: kAll ? kFull / kAll * 100 : 0, kaigoN: kaigo.length };
+}
+function stdHtml(c) {
+  if (!c) return '<div class="lead">勤務表をつくると、ここに常勤換算が出ます。</div>';
+  var sd = S.std;
+  var h = '<div class="tbl-wrap" style="max-width:640px"><table class="form"><tr><th>職種</th><th>常勤・専従（A）</th><th>ほかの人の勤務時間</th><th>常勤換算</th></tr>';
+  Object.keys(c.jobs).forEach(function (k) { var j = c.jobs[k]; h += '<tr><td>' + esc(j.job) + '</td><td>' + j.a + ' 人</td><td>' + (Math.round(j.otherHours * 100) / 100) + ' 時間</td><td><b>' + j.fte.toFixed(1) + '</b></td></tr>'; });
+  h += '</table></div>';
+  h += '<p class="lead" style="margin-top:6px">常勤の人の月の勤務時間：' + sd.weekHours + '時間 × ' + D() + '日 ÷ 7 ＝ ' + (Math.round(c.monthStd * 10) / 10) + ' 時間（暦月）。常勤換算は小数点第2位以下を切り捨てています。</p>';
+  h += '<div class="result-cards" style="margin-top:8px">';
+  if (c.needFte) {
+    var ok = c.careFte >= c.needFte;
+    h += '<div class="rcard ' + (ok ? 'ok' : 'ng') + '"><span>看護・介護職員（' + esc((sd.jobs || []).join('・')) + '）の常勤換算</span><b>' + c.careFte.toFixed(1) + ' ／ 必要 ' + c.needFte + '（利用者' + sd.users + '人 ÷ ' + sd.ratio + '）</b></div>';
+  } else h += '<div class="rcard na"><span>看護・介護職員の配置</span><b>利用者の数を入れると確かめます</b></div>';
+  if (c.kaigoN) {
+    h += '<div class="rcard ' + (c.cwPct >= sd.cwTarget ? 'ok' : 'ng') + '"><span>介護職員のうち介護福祉士の割合（常勤換算・この月）</span><b>' + c.cwPct.toFixed(1) + '％ ／ 目安 ' + sd.cwTarget + '％</b></div>';
+    h += '<div class="rcard ' + (c.fullPct >= sd.fullTarget ? 'ok' : 'ng') + '"><span>介護職員のうち常勤職員の割合（常勤換算・この月）</span><b>' + c.fullPct.toFixed(1) + '％ ／ 目安 ' + sd.fullTarget + '％</b></div>';
+  }
+  h += '</div><p class="lead">緑でも、基準や加算を満たしたことにはなりません。届出の前に、管理者が最新の基準と前年度の実績で確かめてください。</p>';
+  return h;
+}
+function addQual() {
+  var q = document.getElementById('qQual').value.trim(); if (!q) { toast('資格の名前を入れてください'); return; }
+  S.qualRules = S.qualRules || []; S.qualRules.push({ shift: document.getElementById('qShift').value, qual: q, min: +document.getElementById('qMin').value || 1 }); save(); renderCheck();
+}
+
+/* ===== 6 勤務表 ===== */
+var lastDesc = null;
+function renderTable() {
+  document.getElementById('printTitle').textContent = (S.facility || '') + '　' + S.year + '年' + S.month + '月 勤務表';
+  document.getElementById('tblLegend').innerHTML = S.shifts.map(function (s) { return '<span style="' + cellStyle(s.code) + '">' + esc(s.code) + '：' + esc(s.name) + (s.time ? ' ' + esc(s.time) : '') + '</span>'; }).join('') + '<span style="background:#fff">● 希望・指定</span><span style="background:#fff">🔒 手で直したマス</span>';
+  var n = D();
+  var h = '<thead><tr><th class="name">職員</th>';
+  for (var d = 1; d <= n; d++) h += '<th class="' + (isHolDay(d) ? 'hol' : '') + '">' + d + '<br>' + WD[dowOf(d)] + '</th>';
+  h += '<th>公休</th><th>夜勤</th><th>出勤</th></tr></thead><tbody>';
+  var sched = S.schedule;
+  var desc = null;
+  if (sched) {
+    var ctx = KinmuSolver.prepare(S);
+    var g = KinmuSolver.fromCodes(ctx, sched);
+    desc = KinmuSolver.describe(ctx, g);
+  }
+  lastDesc = desc;
+  S.staff.forEach(function (s, i) {
+    var row = sched && sched[s.id], r = (S.requests || {})[s.id] || {}, lk = (S.locks || {})[s.id] || [];
+    var offs = 0, nights = 0, works = 0;
+    h += '<tr><td class="name">' + esc(s.name) + '<span class="tag">' + (s.type === 'パート' ? 'パ' : '') + (s.role ? s.role : '') + '</span></td>';
+    for (var d2 = 1; d2 <= n; d2++) {
+      var v = row ? row[d2 - 1] : '';
+      if (v === '休') offs++; if (v === '夜') nights++; var sh = shiftBy(v); if (sh && sh.work) works++;
+      var cls = 'cell' + (r[d2] ? ' req' : '') + (lk[d2 - 1] ? ' lock' : '') + (desc && desc.badCells[i + ':' + (d2 - 1)] ? ' bad' : '');
+      h += '<td class="' + cls + '" style="' + (v ? cellStyle(v) : '') + '" onclick="openPop(event,\'tbl\',\'' + s.id + '\',' + d2 + ')">' + esc(v || '') + '</td>';
+    }
+    var full = s.type !== 'パート';
+    h += '<td class="sum' + (desc && desc.badSum[i + ':offs'] ? ' bad' : '') + '">' + (row ? offs + (full ? '/' + s.offs : '') : '') + '</td>' +
+         '<td class="sum' + (desc && desc.badSum[i + ':night'] ? ' bad' : '') + '">' + (row ? nights : '') + '</td>' +
+         '<td class="sum' + (desc && desc.badSum[i + ':work'] ? ' bad' : '') + '">' + (row ? works + (!full && s.maxWork ? '/' + s.maxWork : '') : '') + '</td></tr>';
+  });
+  // 人数の行
+  workShifts().forEach(function (s, k) {
+    h += '<tr class="need' + (k === 0 ? ' sep' : '') + '"><td class="name">' + esc(s.name) + '（配置/必要）</td>';
+    for (var d3 = 1; d3 <= n; d3++) {
+      var need = S.needDay && S.needDay[d3] && S.needDay[d3][s.code] !== undefined ? S.needDay[d3][s.code] : ((isHolDay(d3) ? S.need.holiday : S.need.weekday)[s.code] || 0);
+      var c = 0; if (sched) S.staff.forEach(function (st) { if (sched[st.id] && sched[st.id][d3 - 1] === s.code) c++; });
+      var key = (d3 - 1) + ':' + S.shifts.indexOf(s);
+      var cls = desc && desc.badNeed[key] === 'short' ? 'short' : (desc && desc.badNeed[key] === 'over' ? 'over' : '');
+      h += '<td class="' + cls + '">' + (sched ? c + '/' : '') + need + '</td>';
+    }
+    h += '<td colspan="3"></td></tr>';
+  });
+  h += '</tbody>';
+  document.getElementById('schedGrid').innerHTML = h;
+  renderResult(desc);
+  document.getElementById('stdWrapTable').innerHTML = stdHtml(stdCalc());
+}
+var CAT_LABEL = [
+  ['short', '必要人数'], ['chainNight', '夜勤の翌日は明け'], ['chainAke', '明けの前日は夜勤'], ['akeRest', '明けの翌日は休み'], ['consec', '連勤の上限'],
+  ['offs', '常勤の公休数'], ['partMax', 'パートの出勤上限'], ['nightMax', '夜勤回数の上限'], ['forb', '入れない並び'],
+  ['avoid', '同じ勤務に入れない組み合わせ'], ['mentor', '新人に指導役を重ねる'], ['qual', 'チェック用ルール（資格）'], ['notAllowed', 'できる勤務だけを入れる']
+];
+function renderResult(desc) {
+  var rc = document.getElementById('resultCards'), vw = document.getElementById('vWrap');
+  if (!desc) { rc.innerHTML = '<div class="lead">まだ勤務表がありません。「自動で組む」を押してください。</div>'; vw.innerHTML = ''; return; }
+  var h = '', okN = 0, allN = 0;
+  CAT_LABEL.forEach(function (c) {
+    var used = true;
+    if (c[0] === 'avoid' && !(S.pairs || []).some(function (p) { return p.kind === 'avoid'; })) used = false;
+    if (c[0] === 'mentor' && !S.mentor) used = false;
+    if (c[0] === 'qual' && !(S.qualRules || []).length) used = false;
+    if (c[0] === 'forb' && !(S.rules.forbidden || []).length) used = false;
+    if ((c[0] === 'chainNight' || c[0] === 'chainAke') && S.rules.nightChain === false) used = false;
+    if (c[0] === 'akeRest' && S.rules.restAfterAke === false) used = false;
+    var k = desc.cats[c[0]];
+    if (!used) { h += '<div class="rcard na"><span>' + c[1] + '</span><b>使っていません</b></div>'; return; }
+    allN++; if (!k) okN++;
+    h += '<div class="rcard ' + (k ? 'ng' : 'ok') + '"><span>' + c[1] + '</span><b>' + (k ? '守れていない所 ' + k : '守れています') + '</b></div>';
+  });
+  desc.prefers.forEach(function (p) { h += '<div class="rcard"><span>' + esc(p.a) + 'と' + esc(p.b) + '（なるべく一緒）</span><b>' + p.same + '日 一緒</b></div>'; });
+  rc.innerHTML = '<div class="rcard ' + (okN === allN ? 'ok' : 'ng') + '" style="grid-column:1/-1;font-size:.9rem"><span>使っている決まり ' + allN + ' 個のうち</span><b>' + okN + ' 個を守れています</b></div>' + h;
+  var hard = desc.list.filter(function (v) { return v.level === 'hard'; });
+  if (!hard.length) { vw.innerHTML = '<div class="note">入れた決まりは、すべて守れています。最後に、人員配置基準や加算の要件を人の目で確かめてください。</div>'; return; }
+  vw.innerHTML = '<p class="lead">赤い印のマスと、次の所を確かめてください。人数が足りない日は、希望休や上限の見直し、応援の手配を検討してください。</p><ul class="vlist">' + hard.map(function (v) { return '<li class="hard">' + esc(v.msg) + '</li>'; }).join('') + '</ul>';
+}
+
+var solving = false;
+function runSolve(all) {
+  if (solving) return;
+  if (!S.staff.length) { toast('先に職員を入れてください'); return; }
+  if (all && S.locks && Object.keys(S.locks).length && !confirm('手で直したマスの鍵も外して、全部組み直しますか？（希望・指定は残ります）')) return;
+  if (all) S.locks = {};
+  solving = true;
+  var btn = document.getElementById('btnSolve'); btn.disabled = true; btn.textContent = '組んでいます…';
+  var pg = document.getElementById('prog'); pg.style.display = 'block';
+  var ctx = KinmuSolver.prepare(S, { ignoreLocks: !!all });
+  var tries = 4, bestG = null, bestC = Infinity, t = 0;
+  var runner = KinmuSolver.makeRunner(ctx, { iters: 150000, T0: 800 });
+  function tick() {
+    var done = runner.step(4000);
+    pg.firstChild.style.width = Math.round(((t + runner.progress()) / tries) * 100) + '%';
+    if (done) {
+      if (runner.bestCost() < bestC) { bestC = runner.bestCost(); bestG = runner.best(); }
+      t++;
+      if (t < tries) { runner = KinmuSolver.makeRunner(ctx, { iters: 150000, T0: 800 }); }
+      else {
+        S.schedule = KinmuSolver.toCodes(ctx, bestG);
+        save(); renderTable();
+        solving = false; btn.disabled = false; btn.textContent = '自動で組む'; pg.style.display = 'none';
+        var hard = lastDesc ? lastDesc.list.filter(function (v) { return v.level === 'hard'; }).length : 0;
+        toast(hard ? '組みました。守れていない所が ' + hard + ' か所あります' : '組みました。入れた決まりはすべて守れています');
+        return;
+      }
+    }
+    setTimeout(tick, 0);
+  }
+  setTimeout(tick, 30);
+}
+function clearSchedule() { if (!confirm('勤務表を消しますか？（希望・指定は残ります）')) return; S.schedule = null; S.locks = {}; save(); renderTable(); }
+
+/* ===== マスの選択 ===== */
+var popCtx = null;
+function openPop(ev, mode, sid, d) {
+  ev.stopPropagation();
+  popCtx = { mode: mode, sid: sid, d: d };
+  var pop = document.getElementById('pop');
+  var s = S.staff.filter(function (x) { return x.id === sid; })[0];
+  var h = '<div class="ttl">' + esc(s.name) + '　' + S.month + '/' + d + '（' + WD[dowOf(d)] + '）' + (mode === 'req' ? 'の希望・指定' : '') + '</div><div class="codes">';
+  S.shifts.forEach(function (x) { h += '<button style="' + cellStyle(x.code) + '" onclick="pickCell(\'' + x.code + '\')">' + esc(x.code) + '</button>'; });
+  h += '</div>';
+  if (mode === 'req') h += '<button class="btn btn-line btn-mini" onclick="pickCell(\'\')">おまかせに戻す</button>';
+  else {
+    var locked = S.locks && S.locks[sid] && S.locks[sid][d - 1];
+    if (locked) h += '<button class="btn btn-line btn-mini" onclick="unlockCell()">鍵を外す</button>';
+    h += '<div class="ttl" style="margin-top:6px;font-size:.72rem">選んだマスには鍵がかかり、組み直しても動きません。</div>';
+  }
+  pop.innerHTML = h; pop.style.display = 'block';
+  var x = Math.min(ev.clientX, window.innerWidth - 250), y = Math.min(ev.clientY + 10, window.innerHeight - 160);
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+}
+function hidePop() { document.getElementById('pop').style.display = 'none'; popCtx = null; }
+document.addEventListener('click', function (e) { if (!e.target.closest('#pop')) hidePop(); });
+function pickCell(code) {
+  var c = popCtx; if (!c) return;
+  if (c.mode === 'req') {
+    S.requests = S.requests || {}; S.requests[c.sid] = S.requests[c.sid] || {};
+    if (code) S.requests[c.sid][c.d] = code; else delete S.requests[c.sid][c.d];
+    save(); hidePop(); renderReq();
+  } else {
+    if (!S.schedule) { S.schedule = {}; }
+    if (!S.schedule[c.sid]) { S.schedule[c.sid] = []; for (var d = 0; d < D(); d++) S.schedule[c.sid].push('休'); }
+    S.schedule[c.sid][c.d - 1] = code;
+    S.locks = S.locks || {}; S.locks[c.sid] = S.locks[c.sid] || []; S.locks[c.sid][c.d - 1] = true;
+    save(); hidePop(); renderTable();
+  }
+}
+function unlockCell() { var c = popCtx; if (S.locks && S.locks[c.sid]) S.locks[c.sid][c.d - 1] = false; save(); hidePop(); renderTable(); }
+
+/* ===== 書き出し ===== */
+function exportCSV() {
+  if (!S.schedule) { toast('先に勤務表をつくってください'); return; }
+  var n = D(), rows = [];
+  var head = ['職員']; for (var d = 1; d <= n; d++) head.push(d + '(' + WD[dowOf(d)] + ')'); head.push('公休', '夜勤', '出勤'); rows.push(head);
+  S.staff.forEach(function (s) {
+    var row = S.schedule[s.id] || [], r = [s.name], offs = 0, ni = 0, wk = 0;
+    for (var d2 = 0; d2 < n; d2++) { var v = row[d2] || ''; r.push(v); if (v === '休') offs++; if (v === '夜') ni++; var sh = shiftBy(v); if (sh && sh.work) wk++; }
+    r.push(offs, ni, wk); rows.push(r);
+  });
+  workShifts().forEach(function (s) {
+    var r = [s.name + '（人数）'];
+    for (var d3 = 1; d3 <= n; d3++) { var c = 0; S.staff.forEach(function (st) { if ((S.schedule[st.id] || [])[d3 - 1] === s.code) c++; }); r.push(c); }
+    rows.push(r);
+  });
+  var csv = '\ufeff' + rows.map(function (r) { return r.map(function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\r\n');
+  download(new Blob([csv], { type: 'text/csv' }), '勤務表_' + S.year + '_' + S.month + '.csv');
+}
+function exportStdCSV() {
+  if (!S.schedule) { toast('先に勤務表をつくってください'); return; }
+  var c = stdCalc(), n = D(), rows = [];
+  rows.push(['従業者の勤務の体制及び勤務形態一覧表（標準様式1の形・勤務表メーカーで作った案）']);
+  rows.push(['※届出に使う前に、管理者が内容と最新の様式を確かめてください。']);
+  rows.push(['事業所', S.facility || '', '対象', S.year + '年' + S.month + '月（暦月）', '常勤の人が1週に働く時間', S.std.weekHours, '常勤の人の月の勤務時間', Math.round(c.monthStd * 10) / 10]);
+  var head = ['番号', '職種', '勤務形態', '資格', '氏名', '区分'];
+  for (var d = 1; d <= n; d++) head.push(d + '(' + WD[dowOf(d)] + ')');
+  head.push('月の合計', '週の平均', '常勤換算'); rows.push(head);
+  c.people.forEach(function (p, i) {
+    var row = S.schedule[p.s.id] || [], r1 = [i + 1, p.s.job, p.s.form + ' ' + FORMS[p.s.form], p.s.quals || '', p.s.name, 'シフト記号'], r2 = ['', '', '', '', '', '勤務時間数'];
+    for (var d2 = 0; d2 < n; d2++) { var v = row[d2] || '', sh = shiftBy(v); r1.push(v); r2.push(sh && sh.hours ? sh.hours : ''); }
+    r1.push('', '', ''); r2.push(Math.round(p.hours * 100) / 100, Math.round(p.hours / (n / 7) * 100) / 100, p.s.form === 'A' ? 1 : floor1(p.fte));
+    rows.push(r1, r2);
+  });
+  rows.push([]);
+  rows.push(['職種', '常勤・専従（A）の人数', 'ほかの人の勤務時間', '常勤換算（小数点第2位以下切り捨て）']);
+  Object.keys(c.jobs).forEach(function (k) { var j = c.jobs[k]; rows.push([j.job, j.a, Math.round(j.otherHours * 100) / 100, j.fte.toFixed(1)]); });
+  var csv = '\ufeff' + rows.map(function (r) { return r.map(function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\r\n');
+  download(new Blob([csv], { type: 'text/csv' }), '勤務形態一覧表_' + S.year + '_' + S.month + '.csv');
+}
+function exportJSON() { download(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), '勤務表データ_' + S.year + '_' + S.month + '.json'); toast('この端末に書き出しました'); }
+function importJSON(ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try { var o = JSON.parse(rd.result); if (!o || !o.shifts || !o.staff) throw 0; if (!confirm('読み込むと、いまの内容と入れ替わります。よろしいですか？')) return; S = migrate(o); save(); renderAll(); toast('読み込みました'); }
+    catch (e) { toast('このファイルは読み込めませんでした'); }
+  };
+  rd.readAsText(f); ev.target.value = '';
+}
+function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+load(); renderAll();
+</script>
+</body>
+</html>
