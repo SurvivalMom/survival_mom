@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>勤務表メーカー | 介護施設の1か月の勤務表を自動で組む</title>
+<meta name="claude:search" content="介護施設の1か月の勤務表を自動で組む見本のアプリです。職員、勤務の種類、必要な人数、希望休、夜勤明けや連勤の決まりを入れて押すと、守れない所を赤で示した勤務表の案ができます。シフト表、勤務割り当て、常勤換算の確認にも使えます。">
 <meta name="description" content="介護施設の管理者・リーダーへ。希望休、夜勤→明け→休み、連勤の上限、公休数、必要人数、職員の組み合わせの配慮を入れると、1か月の勤務表の案を自動で組みます。登録不要、データはこの端末の中だけに保存されます。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,6 +129,8 @@
 
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 30px; font-size: .84rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 300; }
   .toast.show { opacity: .92; }
+  .ask-bg { position: fixed; inset: 0; background: rgba(20,30,25,.45); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .ask { background: var(--surface); border-radius: var(--r-md); padding: 20px; max-width: 420px; width: 100%; box-shadow: var(--shadow-sm); font-size: .9rem; line-height: 1.7; white-space: pre-line; }
 
   .footer { text-align: center; color: var(--ink4); font-size: .75rem; margin-top: 28px; line-height: 1.9; }
 
@@ -296,7 +299,7 @@
       <button class="btn btn-line" onclick="runSolve(true)">鍵も外して全部組み直す</button>
       <button class="btn btn-line" onclick="exportCSV()">CSVで書き出す</button>
       <button class="btn btn-line" onclick="exportStdCSV()">標準様式1の形でCSV</button>
-      <button class="btn btn-line" onclick="window.print()">印刷する</button>
+      <button class="btn btn-line" onclick="doPrint()">印刷する</button>
       <button class="btn btn-danger" onclick="clearSchedule()">勤務表を消す</button>
     </div>
     <div class="progress" id="prog"><div></div></div>
@@ -956,9 +959,23 @@ function migrate(o) {
   return o;
 }
 function loadSample(ask) {
-  if (ask && !confirm('いま入っている内容を消して、サンプル施設に戻しますか？\n（残したいときは先に「データを書き出す」で控えを取ってください）')) return;
+  if (ask) { askYes('いま入っている内容を消して、サンプル施設に戻しますか？\n（残したいときは先に「データを書き出す」で控えを取ってください）', function () { loadSample(false); }); return; }
   S = migrate(sampleState()); save(); renderAll(); toast('サンプル施設を読み込みました');
 }
+/* ===== 確かめる窓（ページの中に出す。ブラウザの確認窓が使えない場所でも動く） ===== */
+function askYes(msg, yes, no) {
+  var bg = document.createElement('div'); bg.className = 'ask-bg';
+  bg.innerHTML = '<div class="ask" role="dialog" aria-modal="true"><p></p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-line">やめる</button><button class="btn btn-primary">はい</button></div></div>';
+  bg.querySelector('p').textContent = msg;
+  var b = bg.querySelectorAll('button');
+  b[0].onclick = function () { bg.remove(); if (no) no(); };
+  b[1].onclick = function () { bg.remove(); yes(); };
+  document.body.appendChild(bg); b[1].focus();
+}
+var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+var dlCap = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dlCap = d; }).catch(function () {}); } catch (e) {}
+function doPrint() { if (FRAMED) { toast('この画面の中では印刷できません。ファイルをブラウザで直接開くと印刷できます'); return; } window.print(); }
 function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2400); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1042,7 +1059,7 @@ function renderBasic() {
 function changeMonth() {
   var y = +document.getElementById('selYear').value, m = +document.getElementById('selMonth').value;
   if (y === S.year && m === S.month) return;
-  if (S.schedule && !confirm('月を変えると、いまの勤務表・希望・祝日の印は消えます。よろしいですか？')) { renderBasic(); return; }
+  if (S.schedule && !changeMonth._ok) { askYes('月を変えると、いまの勤務表・希望・祝日の印は消えます。よろしいですか？', function () { changeMonth._ok = true; changeMonth(); changeMonth._ok = false; }, renderBasic); return; }
   S.year = y; S.month = m; S.holidays = []; S.needDay = {}; S.requests = {}; S.schedule = null; S.locks = {};
   save(); renderBasic(); toast(y + '年' + m + '月にしました');
 }
@@ -1064,7 +1081,7 @@ function renameShift(i, v) {
 }
 function delShift(i) {
   var code = S.shifts[i].code;
-  if (!confirm('「' + S.shifts[i].name + '」を消しますか？この勤務が入った勤務表と希望も消えます。')) return;
+  if (!delShift._ok) { askYes('「' + S.shifts[i].name + '」を消しますか？この勤務が入った勤務表と希望も消えます。', function () { delShift._ok = true; delShift(i); delShift._ok = false; }); return; }
   S.shifts.splice(i, 1);
   S.staff.forEach(function (s) { s.shifts = (s.shifts || []).filter(function (c) { return c !== code; }); var r = (S.requests || {})[s.id]; if (r) Object.keys(r).forEach(function (k) { if (r[k] === code) delete r[k]; }); });
   S.rules.forbidden = (S.rules.forbidden || []).filter(function (p) { return p[0] !== code && p[1] !== code; });
@@ -1110,7 +1127,7 @@ function toggleStaffShift(i, code, on) { var a = S.staff[i].shifts = S.staff[i].
 function moveStaff(i, dlt) { var j = i + dlt; if (j < 0 || j >= S.staff.length) return; var t = S.staff[i]; S.staff[i] = S.staff[j]; S.staff[j] = t; save(); renderStaff(); }
 function addStaff() { S.staff.push({ id: uid(), name: '新しい職員', type: '常勤', job: '介護職員', form: 'A', canNight: false, maxNight: 0, offs: 9, maxWork: 0, days: [0,1,2,3,4,5,6], shifts: dayShifts().map(function (s) { return s.code; }), quals: '', role: '', prevLast: '', prevConsec: 0 }); save(); renderStaff(); }
 function delStaff(i) {
-  var s = S.staff[i]; if (!confirm(s.name + 'さんを消しますか？希望と組み合わせの決まりも一緒に消えます。')) return;
+  var s = S.staff[i]; if (!delStaff._ok) { askYes(s.name + 'さんを消しますか？希望と組み合わせの決まりも一緒に消えます。', function () { delStaff._ok = true; delStaff(i); delStaff._ok = false; }); return; }
   S.staff.splice(i, 1); if (S.requests) delete S.requests[s.id];
   S.pairs = (S.pairs || []).filter(function (p) { return p.a !== s.id && p.b !== s.id; });
   if (S.schedule) delete S.schedule[s.id]; if (S.locks) delete S.locks[s.id];
@@ -1220,6 +1237,10 @@ function stdHtml(c) {
     h += '<div class="rcard ' + (c.cwPct >= sd.cwTarget ? 'ok' : 'ng') + '"><span>介護職員のうち介護福祉士の割合（常勤換算・この月）</span><b>' + c.cwPct.toFixed(1) + '％ ／ 目安 ' + sd.cwTarget + '％</b></div>';
     h += '<div class="rcard ' + (c.fullPct >= sd.fullTarget ? 'ok' : 'ng') + '"><span>介護職員のうち常勤職員の割合（常勤換算・この月）</span><b>' + c.fullPct.toFixed(1) + '％ ／ 目安 ' + sd.fullTarget + '％</b></div>';
   }
+  // 1か月単位の変形労働時間制：月の勤務時間が「40時間×その月の日数÷7」以内か（休憩を除いた勤務時間数で数える）
+  var cap = 40 * D() / 7, overs = c.people.filter(function (p) { return p.hours > cap + 1e-9; });
+  h += '<div class="rcard ' + (overs.length ? 'ng' : 'ok') + '"><span>1か月単位の変形労働時間制：月の勤務時間の上限（40時間×' + D() + '日÷7＝' + (Math.floor(cap * 10) / 10) + '時間）</span><b>' +
+    (overs.length ? esc(overs.map(function (p) { return p.s.name + ' ' + (Math.round(p.hours * 10) / 10) + '時間'; }).join('、')) + ' が上限を超えています' : '全員が上限以内です') + '</b></div>';
   h += '</div><p class="lead">緑でも、基準や加算を満たしたことにはなりません。届出の前に、管理者が最新の基準と前年度の実績で確かめてください。</p>';
   return h;
 }
@@ -1318,7 +1339,7 @@ var solving = false;
 function runSolve(all) {
   if (solving) return;
   if (!S.staff.length) { toast('先に職員を入れてください'); return; }
-  if (all && S.locks && Object.keys(S.locks).length && !confirm('手で直したマスの鍵も外して、全部組み直しますか？（希望・指定は残ります）')) return;
+  if (all && S.locks && Object.keys(S.locks).length && !runSolve._ok) { askYes('手で直したマスの鍵も外して、全部組み直しますか？（希望・指定は残ります）', function () { runSolve._ok = true; runSolve(true); runSolve._ok = false; }); return; }
   if (all) S.locks = {};
   solving = true;
   var btn = document.getElementById('btnSolve'); btn.disabled = true; btn.textContent = '組んでいます…';
@@ -1348,7 +1369,7 @@ function runSolve(all) {
   }
   setTimeout(tick, 30);
 }
-function clearSchedule() { if (!confirm('勤務表を消しますか？（希望・指定は残ります）')) return; S.schedule = null; S.locks = {}; save(); renderTable(); }
+function clearSchedule() { askYes('勤務表を消しますか？（希望・指定は残ります）', function () { S.schedule = null; S.locks = {}; save(); renderTable(); }); }
 
 /* ===== マスの選択 ===== */
 var popCtx = null;
@@ -1427,17 +1448,22 @@ function exportStdCSV() {
   var csv = '\ufeff' + rows.map(function (r) { return r.map(function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\r\n');
   download(new Blob([csv], { type: 'text/csv' }), '勤務形態一覧表_' + S.year + '_' + S.month + '.csv');
 }
-function exportJSON() { download(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), '勤務表データ_' + S.year + '_' + S.month + '.json'); toast('この端末に書き出しました'); }
+function exportJSON() { download(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), '勤務表データ_' + S.year + '_' + S.month + '.json'); }
 function importJSON(ev) {
   var f = ev.target.files[0]; if (!f) return;
   var rd = new FileReader();
   rd.onload = function () {
-    try { var o = JSON.parse(rd.result); if (!o || !o.shifts || !o.staff) throw 0; if (!confirm('読み込むと、いまの内容と入れ替わります。よろしいですか？')) return; S = migrate(o); save(); renderAll(); toast('読み込みました'); }
+    try { var o = JSON.parse(rd.result); if (!o || !o.shifts || !o.staff) throw 0; askYes('読み込むと、いまの内容と入れ替わります。よろしいですか？', function () { S = migrate(o); save(); renderAll(); toast('読み込みました'); }); }
     catch (e) { toast('このファイルは読み込めませんでした'); }
   };
   rd.readAsText(f); ev.target.value = '';
 }
-function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function download(blob, name) {
+  if (FRAMED) {
+    if (!dlCap) { toast('この画面の中では書き出せません。ファイルをブラウザで直接開くと書き出せます'); return; }
+    blob.text().then(function (t) { return dlCap.save({ filename: name, data: t }); }).then(function () { toast('書き出しました'); }).catch(function () { toast('書き出しませんでした'); });
+    return;
+  } var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
 load(); renderAll();
 </script>
