@@ -325,8 +325,10 @@
 var KinmuSolver = (function () {
   // 職員ひとりひとりの約束（公休・上限・連勤・並び）は、人数より重くする。
   // 人が足りない日は、休みを削って埋めずに「足りない」と赤で知らせる。
-  var W = { short: 1000, over: 40, chain: 3000, akeRest: 2000, forb: 1500, consec: 1500, offs: 1500, partMax: 1500,
-            nightMax: 1500, notAllowed: 3000, avoid: 1500, mentor: 1500, qual: 1500, prefer: -6,
+  // 公休・連勤・上限・夜勤の並びは「このアプリの約束」として崩さない（とても重くする）。
+  // 資格・指導役は人数より少し重く、約束より軽い。
+  var W = { short: 1000, over: 40, chain: 8000, akeRest: 8000, forb: 6000, consec: 8000, offs: 8000, partMax: 8000,
+            nightMax: 8000, notAllowed: 8000, avoid: 1500, mentor: 1200, qual: 1200, prefer: -6,
             fairNight: 10, fairHolOff: 4, fairShift: 2 };
 
   function daysIn(y, m) { return new Date(y, m, 0).getDate(); }
@@ -700,7 +702,17 @@ var KinmuSolver = (function () {
       if (!movable(ctx, g, a, d) || !movable(ctx, g, b, d)) return false;
       var cb = g[b * D + d];
       if (!ctx.allowed[b * C + c] || !ctx.allowed[a * C + cb]) return false;
-      set(a * D + d, cb); set(b * D + d, c); return true;
+      set(a * D + d, cb); set(b * D + d, c);
+      if (cb === ctx.OFF && (ctx.isFull[a] || ctx.isFull[b])) { // b の休みと a の勤務を別の日で戻す
+        for (var tr = 0; tr < 40; tr++) {
+          var e3 = rnd(D); if (e3 === d || !movable(ctx, g, a, e3) || !movable(ctx, g, b, e3)) continue;
+          var xa = g[a * D + e3], xb = g[b * D + e3];
+          if (xa !== ctx.OFF || xb === ctx.OFF || !ctx.allowed[a * C + xb]) continue;
+          set(a * D + e3, xb); set(b * D + e3, xa); return true;
+        }
+        revert(); chIdx.length = 0; chOld.length = 0; return false;
+      }
+      return true;
     }
     function propose() {
       chIdx.length = 0; chOld.length = 0;
@@ -712,6 +724,16 @@ var KinmuSolver = (function () {
         var ci = g[i * D + d], cj = g[j * D + d];
         if (ci === cj || !ctx.allowed[j * C + ci] || !ctx.allowed[i * C + cj]) return false;
         set(i * D + d, cj); set(j * D + d, ci); return true;
+      } else if (m < 0.43) { // 2人を2日ぶん入れ替えて、どちらの公休数も変えない
+        d = rnd(D); d2 = rnd(D); i = rnd(n); j = rnd(n);
+        if (i === j || d === d2) return false;
+        if (!movable(ctx, g, i, d) || !movable(ctx, g, j, d) || !movable(ctx, g, i, d2) || !movable(ctx, g, j, d2)) return false;
+        var a1 = g[i * D + d], b1 = g[j * D + d], a2 = g[i * D + d2], b2 = g[j * D + d2];
+        if (a1 === b1 && a2 === b2) return false;
+        var offI2 = (b1 === ctx.OFF) + (b2 === ctx.OFF) - (a1 === ctx.OFF) - (a2 === ctx.OFF);
+        if (offI2 !== 0) return false;
+        if (!ctx.allowed[i * C + b1] || !ctx.allowed[i * C + b2] || !ctx.allowed[j * C + a1] || !ctx.allowed[j * C + a2]) return false;
+        set(i * D + d, b1); set(j * D + d, a1); set(i * D + d2, b2); set(j * D + d2, a2); return true;
       } else if (m < 0.53) { // 1マスを変える
         i = rnd(n); d = rnd(D);
         if (!movable(ctx, g, i, d)) return false;
