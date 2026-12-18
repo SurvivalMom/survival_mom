@@ -17,6 +17,9 @@ spec の主なキー：label, card{pre, main, mutter, y, scale（文字の倍率
   t2, t3, t4, end, loop, gain_db, blur, card_dim（タイトルカードの暗さ 0〜1、既定0.35）,
   sub_y（字幕の基本位置。既定576＝上から45%）, s2_y/s3_y/s4_y（場面ごとの字幕位置）,
   card.y を書かなければ、タイトルカードは画面のまん中（上から約50%）にそろえる。
+  invite{card, end}（コメントの合言葉でDMが届く案内。行の書き方は s2 と同じ [[文字, "w"|"y"], ...]）：
+    card はタイトルカードの下に小さく（冒頭1〜2秒に見える）、end は最後の2場面（s4・choice）の
+    字幕・保存の依頼・二択の下に小さく出す。1行11文字まで。合言葉の回は二択（choice）と混ぜない。
 
 テロップの置き場所（reel-telop-handoff.md §9。TikTok・リール・ショートの画面で隠れない範囲）：
   文字は横 14〜88%（右端のいいね・コメントのボタンを避ける）、縦 14〜85% の中に収める。
@@ -51,6 +54,8 @@ C = {'w': WHITE, 'y': YELLOW}
 
 spec_path, src, out = sys.argv[1:4]
 spec = json.load(open(spec_path))
+if spec.get('invite') and spec.get('choice'):
+    raise SystemExit('合言葉の案内（invite）がある回は、二択（choice）を入れない')
 W, H = [int(v) for v in subprocess.run(
     ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
      '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(',')]
@@ -229,6 +234,18 @@ def card_body(im, y, st):
         y = line(im, runs, y, int((112 if big else 80) * sc), 11 if big else 9, rowfx(st, i))
     if c.get('mutter'):
         y = line(im, [(c['mutter'], 'w')], y + 14 * K, 32, 5, rowfx(st, len(c['main'])))
+    y = invite(im, 'card', y)
+    return y
+
+
+def invite(im, where, y):
+    # コメントの合言葉でDMが届く案内（spec の invite）。小さめの文字で下に足す
+    rows = spec.get('invite', {}).get(where)
+    if not rows:
+        return y
+    y += 18 * K
+    for row in rows:
+        y = line(im, [tuple(r) for r in row], y, 34, 5)
     return y
 
 
@@ -262,6 +279,11 @@ def sub(path, rows, cta=None, choice=None, y_base=None, span=None, tl=None):
             d.text((x + em + 10 * K, y - 4 * K), t, font=f, fill=col,
                    stroke_width=int(6 * K), stroke_fill=INK)
             x += w + gap
+        y += 56 * K * cs / 40
+    if span in ('s4', 'choice'):
+        y = invite(im, 'end', y)
+    if y > SAFE_B * H:
+        print(f'※{span} の文字がセーフゾーンの下（{SAFE_B:.0%}）にはみ出しています。行を減らしてください')
     im.save(path)
 
 
