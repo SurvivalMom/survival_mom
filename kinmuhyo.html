@@ -882,11 +882,11 @@ function sampleState() {
   var y = now.getFullYear(), m = now.getMonth() + 2;
   if (m > 12) { m = 1; y++; }
   var shifts = [
-    { code: '早', name: '早番', time: '7:00-16:00', hours: 8, work: true, color: '#f6d7a7' },
-    { code: '日', name: '日勤', time: '9:00-18:00', hours: 8, work: true, color: '#cfe5d8' },
-    { code: '遅', name: '遅番', time: '11:00-20:00', hours: 8, work: true, color: '#d6dcf0' },
-    { code: '夜', name: '夜勤', time: '16:30-翌9:30', hours: 6.5, work: true, color: '#3d4f7a' },
-    { code: '明', name: '明け', time: '〜9:30', hours: 8.5, work: false, color: '#b9c2db' },
+    { code: '早', name: '早番', time: '7:00-16:00（休憩1時間）', hours: 8, work: true, color: '#f6d7a7' },
+    { code: '日', name: '日勤', time: '8:30-17:30（休憩1時間）', hours: 8, work: true, color: '#cfe5d8' },
+    { code: '遅', name: '遅番', time: '10:30-19:30（休憩1時間）', hours: 8, work: true, color: '#d6dcf0' },
+    { code: '夜', name: '夜勤', time: '17:00-翌1:00（休憩1時間）', hours: 7, work: true, color: '#3d4f7a' },
+    { code: '明', name: '明け', time: '1:00-9:00', hours: 8, work: false, color: '#b9c2db' },
     { code: '公', name: '公休', time: '', hours: 0, work: false, color: '#ffffff' },
     { code: '有', name: '有給休暇', time: '', hours: 0, work: false, color: '#fbe3e0' },
     { code: '休', name: '休み（無給）', time: '', hours: 0, work: false, color: '#ece7df' }
@@ -969,7 +969,11 @@ function migrateRest(o) {
 }
 function migrate(o) {
   migrateRest(o);
-  var defH = { '夜': 6.5, '明': 8.5, '公': 0, '有': 0, '休': 0 };
+  var defH = { '夜': 7, '明': 8, '公': 0, '有': 0, '休': 0 };
+  // 前の見本のままの勤務時間は、4交代の新しい時間に置き換える（施設で変えた所はそのまま）
+  var oldT = { '早': ['7:00-16:00', 8], '日': ['9:00-18:00', 8], '遅': ['11:00-20:00', 8], '夜': ['16:30-翌9:30', 6.5], '明': ['〜9:30', 8.5] };
+  var newT = { '早': ['7:00-16:00（休憩1時間）', 8], '日': ['8:30-17:30（休憩1時間）', 8], '遅': ['10:30-19:30（休憩1時間）', 8], '夜': ['17:00-翌1:00（休憩1時間）', 7], '明': ['1:00-9:00', 8] };
+  (o.shifts || []).forEach(function (x) { var t = oldT[x.code]; if (t && x.time === t[0] && (x.hours === undefined || x.hours === t[1])) { x.time = newT[x.code][0]; x.hours = newT[x.code][1]; } });
   (o.shifts || []).forEach(function (x) { if (typeof x.hours !== 'number') x.hours = defH[x.code] !== undefined ? defH[x.code] : (x.work ? 8 : 0); });
   (o.staff || []).forEach(function (x) { if (!x.job) x.job = '介護職員'; if (!x.form) x.form = x.type === 'パート' ? 'C' : 'A'; });
   if (!o.std) o.std = { weekHours: 40, users: 0, ratio: 3, jobs: ['介護職員', '看護職員'], cwTarget: 50, fullTarget: 75 };
@@ -1039,7 +1043,7 @@ function renderBasic() {
     h += '<tr><td>' + (res ? '<b style="display:inline-block;width:46px;text-align:center;padding:4px;border-radius:5px;' + cellStyle(s.code) + '">' + (s.code === '公' ? '空白' : esc(s.code)) + '</b>' :
       '<input type="text" maxlength="2" style="width:46px" value="' + esc(s.code) + '" onchange="renameShift(' + i + ',this.value)">') + '</td>' +
       '<td><input type="text" style="width:96px" value="' + esc(s.name) + '" onchange="S.shifts[' + i + '].name=this.value;save()"></td>' +
-      '<td><input type="text" style="width:120px" value="' + esc(s.time) + '" onchange="S.shifts[' + i + '].time=this.value;save()"></td>' +
+      '<td><input type="text" style="width:190px" value="' + esc(s.time) + '" onchange="S.shifts[' + i + '].time=this.value;save()"></td>' +
       '<td>' + (s.code === '公' ? '0' : '<input type="number" min="0" max="24" step="0.25" style="width:60px" value="' + (s.hours || 0) + '" onchange="S.shifts[' + i + '].hours=Math.max(0,+this.value||0);save()"> 時間') + '</td>' +
       '<td><input type="color" value="' + esc(s.color) + '" onchange="S.shifts[' + i + '].color=this.value;save();renderBasic()"></td>' +
       '<td>' + (res ? (s.code === '夜' ? 'はい（夜勤）' : 'いいえ') : 'はい（日中）') + '</td>' +
