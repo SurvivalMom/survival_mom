@@ -192,6 +192,14 @@
     <label class="field">月<select id="selMonth" onchange="changeMonth()"></select></label>
   </div>
 
+  <div class="row" style="margin-top:8px;gap:8px;align-items:center"><span style="font-size:.84rem;font-weight:700">見本を読み込む：</span>
+    <button class="btn btn-line btn-mini" onclick="loadSample(true,'nyusho')">入所（4交代）</button>
+    <button class="btn btn-line btn-mini" onclick="loadSample(true,'tsusho')">通所介護（日中だけ）</button></div>
+
+  <h3>休業日（曜日）</h3>
+  <p class="lead">通所介護などで休みの曜日は、どの勤務も0人として組みます。</p>
+  <div class="row" id="closedRow"></div>
+
   <h3>祝日など「土日と同じ人数」にする日</h3>
   <p class="lead">土曜・日曜は自動で入ります。祝日や行事の日は、日付を押すと切り替わります。</p>
   <div class="cal-row" id="calRow"></div>
@@ -362,7 +370,7 @@ var KinmuSolver = (function () {
     for (var d2 = 0; d2 < D; d2++) {
       for (var c = 0; c < C; c++) {
         if (!isCover[c]) continue;
-        var base = (isHol[d2] ? st.need.holiday : st.need.weekday)[codes[c]] || 0;
+        var base = (st.closedDow || []).indexOf(dow[d2]) >= 0 ? 0 : (isHol[d2] ? st.need.holiday : st.need.weekday)[codes[c]] || 0;
         var ov = st.needDay && st.needDay[d2 + 1] && st.needDay[d2 + 1][codes[c]];
         need[d2 * C + c] = (ov !== undefined && ov !== null && ov !== '') ? +ov : +base;
       }
@@ -547,7 +555,7 @@ var KinmuSolver = (function () {
         if (ctx.mentor && cntNew[cc] > 0 && cntMen[cc] === 0) { cost += W.mentor; if (rec) rec('mentor', 'hard', -1, d, cc, cntNew[cc]); }
       }
       for (var r2 = 0; r2 < nq; r2++) {
-        if (qc[r2] < quals[r2].min) { cost += (quals[r2].min - qc[r2]) * W.qual; if (rec) rec('qual', 'hard', -1, d, quals[r2].c, r2); }
+        if (qc[r2] < quals[r2].min && ctx.need[d * C + quals[r2].c] > 0) { cost += (quals[r2].min - qc[r2]) * W.qual; if (rec) rec('qual', 'hard', -1, d, quals[r2].c, r2); }
       }
     }
     // 職員ごと
@@ -939,6 +947,51 @@ function sampleState() {
     schedule: null, locks: {}
   };
 }
+// 通所介護の見本：常勤は日勤（8:30-17:30）だけ、日曜は休業、夜勤なし。名前と数字は架空です。
+function sampleStateDay() {
+  var base = sampleState();
+  var shifts = [
+    { code: '日', name: '日勤', time: '8:30-17:30（休憩1時間）', hours: 8, work: true, color: '#cfe5d8' },
+    { code: '前', name: '午前', time: '9:00-13:00', hours: 4, work: true, color: '#f6d7a7' },
+    { code: '後', name: '午後', time: '13:30-17:30', hours: 4, work: true, color: '#d6dcf0' },
+    { code: '夜', name: '夜勤', time: '（通所では使いません）', hours: 7, work: true, color: '#3d4f7a' },
+    { code: '明', name: '明け', time: '（通所では使いません）', hours: 8, work: false, color: '#b9c2db' },
+    { code: '公', name: '公休', time: '', hours: 0, work: false, color: '#ffffff' },
+    { code: '有', name: '有給休暇', time: '', hours: 0, work: false, color: '#fbe3e0' },
+    { code: '休', name: '休み（無給）', time: '', hours: 0, work: false, color: '#ece7df' }
+  ];
+  var mon2sat = [1, 2, 3, 4, 5, 6];
+  function st(id, name, o) {
+    return Object.assign({ id: id, name: name, type: '常勤', job: '介護職員', form: 'A', canNight: false, maxNight: 0, offs: 9, maxWork: 0, days: mon2sat,
+      shifts: ['日'], quals: '', role: '', prevLast: '', prevConsec: 0 }, o || {});
+  }
+  var staff = [
+    st('d1', '岡田', { job: '生活相談員', quals: '社会福祉士' }),
+    st('d2', '川口', { quals: '介護福祉士', role: '指導役' }),
+    st('d3', '杉本', { quals: '介護福祉士' }),
+    st('d4', '平野', { quals: '実務者研修' }),
+    st('d5', '吉川', { quals: '初任者研修', role: '新人' }),
+    st('d6', '宮本', { type: 'パート', form: 'C', job: '看護職員', offs: 0, maxWork: 15, shifts: ['前'], quals: '看護師' }),
+    st('d7', '村上', { type: 'パート', form: 'C', job: '看護職員', offs: 0, maxWork: 15, shifts: ['前'], quals: '看護師' }),
+    st('d8', '安藤', { type: 'パート', form: 'C', offs: 0, maxWork: 16, shifts: ['前', '後', '日'], quals: '介護福祉士' }),
+    st('d9', '内田', { type: 'パート', form: 'C', offs: 0, maxWork: 14, shifts: ['後', '日'], quals: '初任者研修', days: [1, 2, 3, 4, 5] }),
+    st('d10', '三浦', { type: 'パート', form: 'C', offs: 0, maxWork: 12, shifts: ['前', '後'] })
+  ];
+  var need = { '日': 4, '前': 1, '後': 1, '夜': 0 };
+  return {
+    version: 1, facility: 'サンプル施設（通所介護・定員25人）', year: base.year, month: base.month, holidays: base.holidays,
+    shifts: shifts, closedDow: [0],
+    need: { weekday: Object.assign({}, need), holiday: Object.assign({}, need) },
+    needDay: {},
+    rules: { nightChain: true, restAfterAke: true, maxConsec: 5, forbidden: [] },
+    staff: staff, requests: { d2: { 10: '公', 11: '公' }, d4: { 20: '有' }, d8: { 5: '休' } },
+    pairs: [ { a: 'd3', b: 'd4', kind: 'prefer', scope: '' } ],
+    mentor: true,
+    qualRules: [ { shift: '前', qual: '看護師', min: 1 } ],
+    std: { weekHours: 40, users: 0, ratio: 3, jobs: ['介護職員', '看護職員'], cwTarget: 50, fullTarget: 75 },
+    schedule: null, locks: {}
+  };
+}
 function secondMonday(y, m) { var d = 1; var c = 0; for (; d <= 14; d++) { if (new Date(y, m - 1, d).getDay() === 1) { c++; if (c === 2) return d; } } return 0; }
 
 /* ===== 状態と保存 ===== */
@@ -976,12 +1029,14 @@ function migrate(o) {
   (o.shifts || []).forEach(function (x) { var t = oldT[x.code]; if (t && x.time === t[0] && (x.hours === undefined || x.hours === t[1])) { x.time = newT[x.code][0]; x.hours = newT[x.code][1]; } });
   (o.shifts || []).forEach(function (x) { if (typeof x.hours !== 'number') x.hours = defH[x.code] !== undefined ? defH[x.code] : (x.work ? 8 : 0); });
   (o.staff || []).forEach(function (x) { if (!x.job) x.job = '介護職員'; if (!x.form) x.form = x.type === 'パート' ? 'C' : 'A'; });
+  if (!o.closedDow) o.closedDow = [];
   if (!o.std) o.std = { weekHours: 40, users: 0, ratio: 3, jobs: ['介護職員', '看護職員'], cwTarget: 50, fullTarget: 75 };
   return o;
 }
-function loadSample(ask) {
-  if (ask) { askYes('いま入っている内容を消して、サンプル施設に戻しますか？\n（残したいときは先に「データを書き出す」で控えを取ってください）', function () { loadSample(false); }); return; }
-  S = migrate(sampleState()); save(); renderAll(); toast('サンプル施設を読み込みました');
+function loadSample(ask, kind) {
+  var label = kind === 'tsusho' ? '通所介護の見本' : 'サンプル施設（入所・4交代）';
+  if (ask) { askYes('いま入っている内容を消して、' + label + 'を読み込みますか？\n（残したいときは先に「データを書き出す」で控えを取ってください）', function () { loadSample(false, kind); }); return; }
+  S = migrate(kind === 'tsusho' ? sampleStateDay() : sampleState()); save(); renderAll(); toast(label + 'を読み込みました');
 }
 /* ===== 確かめる窓（ページの中に出す。ブラウザの確認窓が使えない場所でも動く） ===== */
 function askYes(msg, yes, no) {
@@ -1003,6 +1058,8 @@ function uid() { return 's' + Date.now().toString(36) + Math.random().toString(3
 var WD = '日月火水木金土';
 function D() { return KinmuSolver.daysIn(S.year, S.month); }
 function dowOf(d) { return new Date(S.year, S.month - 1, d).getDay(); }
+function isClosedDay(d) { return (S.closedDow || []).indexOf(dowOf(d)) >= 0; }
+function baseNeed(d, code) { return isClosedDay(d) ? 0 : ((isHolDay(d) ? S.need.holiday : S.need.weekday)[code] || 0); }
 function isHolDay(d) { var w = dowOf(d); return w === 0 || w === 6 || (S.holidays || []).indexOf(d) >= 0; }
 function shiftBy(code) { for (var i = 0; i < S.shifts.length; i++) if (S.shifts[i].code === code) return S.shifts[i]; return null; }
 function textColor(hex) { var h = (hex || '#fff').replace('#', ''); if (h.length === 3) h = h.split('').map(function (x) { return x + x; }).join(''); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (r * 0.299 + g * 0.587 + b * 0.114) < 140 ? '#fff' : '#1c2420'; }
@@ -1036,6 +1093,7 @@ function renderBasic() {
   var cal = '';
   for (var d = 1; d <= D(); d++) cal += '<div class="cal-day' + (isHolDay(d) ? ' hol' : '') + '" onclick="toggleHol(' + d + ')">' + d + '<br>' + WD[dowOf(d)] + '</div>';
   document.getElementById('calRow').innerHTML = cal;
+  document.getElementById('closedRow').innerHTML = WD.split('').map(function (w, k) { return '<label class="chk"><input type="checkbox"' + ((S.closedDow || []).indexOf(k) >= 0 ? ' checked' : '') + ' onchange="toggleClosed(' + k + ',this.checked)">' + w + '</label>'; }).join('');
   // 勤務の種類
   var h = '<tr><th>記号</th><th>名前</th><th>時間</th><th>勤務時間数</th><th>色</th><th>勤務に数える</th><th></th></tr>';
   S.shifts.forEach(function (s, i) {
@@ -1065,7 +1123,7 @@ function renderBasic() {
     dh += '<tr><td>' + esc(s.name) + '</td>';
     for (var d3 = 1; d3 <= D(); d3++) {
       var v = S.needDay && S.needDay[d3] && S.needDay[d3][s.code];
-      dh += '<td style="padding:2px"><input type="number" min="0" max="50" style="width:40px" placeholder="' + ((isHolDay(d3) ? S.need.holiday : S.need.weekday)[s.code] || 0) + '" value="' + (v === undefined || v === null ? '' : v) + '" onchange="setNeedDay(' + d3 + ',\'' + s.code + '\',this.value)"></td>';
+      dh += '<td style="padding:2px"><input type="number" min="0" max="50" style="width:40px" placeholder="' + baseNeed(d3, s.code) + '" value="' + (v === undefined || v === null ? '' : v) + '" onchange="setNeedDay(' + d3 + ',\'' + s.code + '\',this.value)"></td>';
     }
     dh += '</tr>';
   });
@@ -1089,6 +1147,7 @@ function changeMonth() {
   save(); renderBasic(); toast(y + '年' + m + '月にしました');
 }
 function toggleHol(d) { S.holidays = S.holidays || []; var k = S.holidays.indexOf(d); var w = dowOf(d); if (w === 0 || w === 6) { toast('土日は自動で土日の人数になります'); return; } if (k >= 0) S.holidays.splice(k, 1); else S.holidays.push(d); save(); renderBasic(); }
+function toggleClosed(k, on) { S.closedDow = (S.closedDow || []).filter(function (x) { return x !== k; }); if (on) S.closedDow.push(k); save(); renderBasic(); }
 function setNeedDay(d, code, v) { S.needDay = S.needDay || {}; S.needDay[d] = S.needDay[d] || {}; if (v === '') delete S.needDay[d][code]; else S.needDay[d][code] = +v; save(); }
 function addShift() {
   var used = S.shifts.map(function (s) { return s.code; }); var cands = ['A', 'B', 'C', '短', '入', '中'];
@@ -1310,7 +1369,7 @@ function renderTable() {
   workShifts().forEach(function (s, k) {
     h += '<tr class="need' + (k === 0 ? ' sep' : '') + '"><td class="name">' + esc(s.name) + '（配置/必要）</td>';
     for (var d3 = 1; d3 <= n; d3++) {
-      var need = S.needDay && S.needDay[d3] && S.needDay[d3][s.code] !== undefined ? S.needDay[d3][s.code] : ((isHolDay(d3) ? S.need.holiday : S.need.weekday)[s.code] || 0);
+      var need = S.needDay && S.needDay[d3] && S.needDay[d3][s.code] !== undefined ? S.needDay[d3][s.code] : baseNeed(d3, s.code);
       var c = 0; if (sched) S.staff.forEach(function (st) { if (sched[st.id] && sched[st.id][d3 - 1] === s.code) c++; });
       var key = (d3 - 1) + ':' + S.shifts.indexOf(s);
       var cls = desc && desc.badNeed[key] === 'short' ? 'short' : (desc && desc.badNeed[key] === 'over' ? 'over' : '');
