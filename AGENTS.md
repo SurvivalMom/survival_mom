@@ -6,6 +6,7 @@
 次のファイルを読んでから作業してください（Muse では `read_skill` か、SKILL.md を直接読む）。
 - アプリ・LP・体験版・購入後ページを作る／直す：`.claude/skills/survival-mom-app/SKILL.md`
 - survival_mom の週次コンテンツ（note・画像・リール台本・キャプション）：`.claude/skills/survival-mom-weekly/SKILL.md`
+- note・LP・販売文・キャプションなど書いた文の採点：`content/_playbook/writing-scorecard.md`（関門と点数の内訳を残す）
 
 ## 決まり（CLAUDE.md と同じ）
 
