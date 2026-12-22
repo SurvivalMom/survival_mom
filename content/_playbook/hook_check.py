@@ -27,7 +27,7 @@ def load_app():
     brands = {}
     for key in ('sm', 'cdl'):
         block = re.search(key + r":\s*\{(.*?)\n\s*\},", html, re.S).group(1)
-        brands[key] = {f: re.search(f + r":\s*'([^']*)'", block).group(1) for f in ('persona', 'scenes', 'avoid', 'winners')}
+        brands[key] = {f: re.search(f + r":\s*'([^']*)'", block).group(1) for f in ('persona', 'scenes', 'avoid', 'winners', 'losers')}
     tpl = re.search(r"function analyzePrompt\(inp\)\{.*?return `(.*?)`;\n\}", html, re.S).group(1)
     elements = re.findall(r"\['(\w+)', '([^']+)', '[^']*'\]", re.search(r"const ELEMENTS = \[(.*?)\n\];", html, re.S).group(1))
     return ai_url, app, brands, tpl, elements
@@ -35,7 +35,7 @@ def load_app():
 
 def build_prompt(tpl, b, theme, material):
     rep = {
-        '${b.persona}': b['persona'], '${b.scenes}': b['scenes'], '${b.avoid}': b['avoid'], '${b.winners}': b['winners'],
+        '${b.persona}': b['persona'], '${b.scenes}': b['scenes'], '${b.avoid}': b['avoid'], '${b.winners}': b['winners'], '${b.losers}': b['losers'],
         '${inp.mine}': '（まだ記録なし）',
         "${inp.theme || '（記入なし）'}": theme or '（記入なし）',
         '${MODES[inp.mode]}': MODES_VIDEO, '${inp.material}': material,
