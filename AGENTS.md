@@ -7,6 +7,8 @@
 - アプリ・LP・体験版・購入後ページを作る／直す：`.claude/skills/survival-mom-app/SKILL.md`
 - survival_mom の週次コンテンツ（note・画像・リール台本・キャプション）：`.claude/skills/survival-mom-weekly/SKILL.md`
 - note・LP・販売文・キャプションなど書いた文の採点：`content/_playbook/writing-scorecard.md`（関門と点数の内訳を残す）
+- リールのテーマを選ぶとき：`content/_playbook/persona-research.md` の §5（すぐ前の2本とテーマ・1文目を重ねない）
+- テロップなしの下書き動画を作るとき：`content/caredesign/_playbook/reel-telop-handoff.md` の §11（1文目を先に決める・声なしで静かに始めない・すぐ前の2本と重ねない）
 
 ## 決まり（CLAUDE.md と同じ）
 
